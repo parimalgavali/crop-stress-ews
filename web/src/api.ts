@@ -331,6 +331,7 @@ export interface SubfieldZone {
 }
 
 export interface SubfieldEntry {
+  georef?: { epsg: number; transform: number[]; step_r: number; step_c: number }
   assessment?: { status: "detected" | "none_detected" | "insufficient"; usable_pixels: number; clear_fraction: number }
   date: string
   quality: { clear: number; cloud_shadow: number; unstable: boolean; interior_px: number }

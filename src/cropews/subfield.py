@@ -148,4 +148,10 @@ def field_subfield(geom: Any, crs: Any, item: Any) -> dict | None:
             ),
         },
     }
+    if m.get("georef"):
+        entry["georef"] = {
+            **m["georef"],
+            "step_r": max(1, -(-m["ndvi"].shape[0] // MAX_GRID)),
+            "step_c": max(1, -(-m["ndvi"].shape[1] // MAX_GRID)),
+        }
     return entry
