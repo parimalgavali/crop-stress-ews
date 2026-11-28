@@ -181,6 +181,7 @@ def field_index_map(geom: Any, crs: Any, item: Any, inward_buffer_m: float = 10.
         window = from_bounds(*inner.total_bounds, transform=src.transform)
         window = window.round_offsets().round_lengths()
         scl = src.read(1, window=window, boundless=True, fill_value=NO_DATA_SCL)
+        epsg = src.crs.to_epsg()
         scl_transform = src.transform
         transform = src.window_transform(window)
     refl = {}
@@ -199,4 +200,9 @@ def field_index_map(geom: Any, crs: Any, item: Any, inward_buffer_m: float = 10.
                 baseline,
             )
     interior = rasterize(inner, out_shape=scl.shape, transform=transform).astype(bool)
-    return {"ndvi": _nd(refl["B08"], refl["B04"]), "scl": scl, "interior": interior}
+    return {
+        "ndvi": _nd(refl["B08"], refl["B04"]),
+        "scl": scl,
+        "interior": interior,
+        "georef": {"epsg": epsg, "transform": list(transform)[:6]},
+    }

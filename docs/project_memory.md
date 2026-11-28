@@ -410,3 +410,11 @@ How it works:
   UTF-8 BOM, quoted cells/embedded quotes/CRLF preserve accents and multiline notes. Leading
   formula characters, including after Unicode control/format characters, get an apostrophe.
 - CSV is explicitly for reading/analysis; backup remains the restore path. Stored text is unchanged.
+
+## Optional visit position (#183, ADR 0087)
+- VisitLocation requests one fix only after a click; coordinates/accuracy/time stay in memory.
+  Clear/unmount invalidates late callbacks. Decline/timeout/unsupported/poor accuracy are explicit.
+- Subfield georef includes native SCL-window affine/EPSG and downsampling strides. Northern UTM
+  positions project onto the actual grid, with accuracy ellipse. Legacy grids explicitly cannot
+  place a marker until a new extraction. No route, field access or damage diagnosis is inferred.
+- Integrate completed #181/#182 branches because their merges did not reach main.

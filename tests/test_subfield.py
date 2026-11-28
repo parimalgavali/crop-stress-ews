@@ -80,3 +80,21 @@ def test_assessment_clear_coverage_boundary_includes_missing_pixels() -> None:
     assert assess_patches(ndvi, scl, inside)["status"] == "none_detected"
     scl.flat[20] = 3
     assert assess_patches(ndvi, scl, inside)["status"] == "insufficient"
+
+
+def test_field_grid_preserves_georeferencing(monkeypatch):
+    from datetime import datetime
+    from types import SimpleNamespace
+
+    from cropews.subfield import field_subfield
+
+    ndvi, scl, interior = _field(56, 60)
+    georef = {"epsg": 32632, "transform": [20, 0, 400000, 0, -20, 5700000]}
+    monkeypatch.setattr(
+        "cropews.data.sentinel2.field_index_map",
+        lambda *args: {"ndvi": ndvi, "scl": scl, "interior": interior, "georef": georef},
+    )
+    result = field_subfield(None, None, SimpleNamespace(datetime=datetime(2026, 11, 24)))
+    assert result["georef"] == {**georef, "step_r": 2, "step_c": 3}
+    assert result["grid"]["h"] == 28
+    assert result["grid"]["w"] == 20

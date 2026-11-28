@@ -1,0 +1,44 @@
+import { act, cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, expect, it, vi } from 'vitest';
+import { VisitLocation } from './VisitLocation';
+import { patchPosition } from '../visitLocation';
+import { toUtm } from '../geo';
+import type { SubfieldEntry } from '../api';
+const [x, y] = toUtm(8, 51, 32);
+const entry = { date: '2026-11-24', grid: { h: 10, w: 10 }, georef: { epsg: 32632, transform: [20, 0, x - 100, 0, -20, y + 100], step_r: 1, step_c: 1 } } as SubfieldEntry;
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+it('projects the actual grid centre and accuracy and refuses unknown georeferencing', () => {
+  expect(patchPosition(entry, 8, 51, 20)).toMatchObject({ x: 50, y: 50, rx: 10, ry: 10 });
+  expect(patchPosition({ ...entry, georef: undefined }, 8, 51, 20)).toBeNull();
+  expect(patchPosition({ ...entry, georef: { ...entry.georef!, step_c: 2, step_r: 2 } }, 8, 51, 20)?.x).toBe(25);
+});
+it('asks only on a click, reports poor accuracy and ignores a cleared pending result', async () => {
+  let success: PositionCallback = () => {};
+  const get = vi.fn((callback: PositionCallback) => { success = callback; });
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: get } });
+  const view = render(<VisitLocation entry={entry} lang="en"><div>grid</div></VisitLocation>);
+  expect(get).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: 'Show my position once' }));
+  expect(get.mock.calls).toHaveLength(1);
+  await userEvent.click(screen.getByRole('button', { name: 'Clear my position' }));
+  act(() => success({ coords: { longitude: 8, latitude: 51, accuracy: 80 }, timestamp: Date.now() } as GeolocationPosition));
+  expect(screen.queryByText(/Reported accuracy radius/)).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Show my position once' }));
+  act(() => success({ coords: { longitude: 8, latitude: 51, accuracy: 80 }, timestamp: Date.now() } as GeolocationPosition));
+  expect(screen.getByRole('status')).toHaveTextContent('80 m');
+  expect(screen.getByRole('status')).toHaveTextContent('Poor accuracy');
+  expect(view.container.querySelector('ellipse')).toBeInTheDocument();
+  view.rerender(<VisitLocation entry={{ ...entry, georef: undefined }} lang="en"><div>grid</div></VisitLocation>);
+  expect(screen.getByRole('status')).toHaveTextContent('cannot be placed');
+  expect(view.container.querySelector('ellipse')).not.toBeInTheDocument();
+  view.unmount();
+  act(() => success({ coords: { longitude: 9, latitude: 52, accuracy: 1 }, timestamp: Date.now() } as GeolocationPosition));
+});
+it('keeps the grid available after declining permission', async () => {
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition: (_: PositionCallback, error: PositionErrorCallback) => error({ code: 1 } as GeolocationPositionError) } });
+  render(<VisitLocation entry={entry} lang="en"><div>grid remains available</div></VisitLocation>);
+  await userEvent.click(screen.getByRole('button', { name: 'Show my position once' }));
+  expect(screen.getByRole('status')).toHaveTextContent('declined');
+  expect(screen.getByText('grid remains available')).toBeVisible();
+});
