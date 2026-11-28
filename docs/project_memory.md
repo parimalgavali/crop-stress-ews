@@ -392,3 +392,21 @@ How it works:
   No new warning calculation, account, upload, automatic visit or treatment advice.
 - CI206 failure was an ambiguous getByRole(status) test after adding speaker status; scope the
   checked-field assertion to its message. Missing forecasts remain distinct from low risk.
+
+## Offline visit packs (#181, ADR 0085)
+- OfflineVisits remains reachable even when Live data is unavailable. Save selected field
+  boundaries, names, warning/evidence text+dates and checklist as a frozen bilingual snapshot.
+- cropews.visit-packs.v1: maximum 5 packs / 4 MiB, separate from backup and local-work restore.
+  Download/write failures are explicit; removal retains observation records. No new forecasts.
+- SW cache v2 acknowledges explicit root/loaded JS/CSS preparation before a pack is persisted.
+  No OSM tiles, remote images or alerts are cached. Saved visits use a local boundary outline.
+- Saved ages are as of the recorded Live date. The saved reader has a distinct label and stays
+  in the card; starting it stops the other reader's queue. Browser eviction is still possible.
+
+## Readable visit CSV (#182, ADR 0086)
+- ObservationLog retains JSON and adds an all-visits CSV download using current saved names.
+  Shared observationText labels provide EN/DE columns/categories and explicit unknown/review state.
+- visitCsv validates visits/names with the backup contract, reads fresh storage, never writes.
+  UTF-8 BOM, quoted cells/embedded quotes/CRLF preserve accents and multiline notes. Leading
+  formula characters, including after Unicode control/format characters, get an apostrophe.
+- CSV is explicitly for reading/analysis; backup remains the restore path. Stored text is unchanged.
