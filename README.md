@@ -14,6 +14,12 @@ crop stress. It does not diagnose the cause; that still needs someone to check t
 for periodically refreshed 2026/27 observations; spring forecasts from 5 April 2027
 ([ADR 0015](docs/decisions/0015-live-season.md)).
 
+**Personal learning workspace:** run account sync, local adviser permissions and visit assignments
+on your own computer using separate browser profiles. No paid hosting, real users or email
+invitations are required. Start with the [local setup and walkthrough](docs/local-workspace.md)
+and [synthetic sample fields](fixtures/local-learning-fields.geojson). Public/default builds
+remain account-free. Real usability sessions and partner field trials are deferred, not completed.
+
 **Reproduce the environment:** `pip install -r requirements-lock.txt` (pinned).
 
 **Try it offline:** `python -m cropews.demo_evaluation` runs the causal chain on a synthetic fixture (no network).

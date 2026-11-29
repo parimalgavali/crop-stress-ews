@@ -1,3 +1,4 @@
+import { LocalAdviser } from "./LocalAdviser";
 import { useEffect, useRef, useState } from 'react';
 import { browserStore } from '../localStore';
 import { createBackup, downloadBackup, type Backup } from '../backup';
@@ -104,8 +105,14 @@ export function WorkspaceSync({ lang, onRestored }: {
     };
     const syncRef = useRef(sync);
     syncRef.current = sync;
-    useEffect(() => { const online = () => { if (enabled)
-        void syncRef.current(); }; window.addEventListener('online', online); return () => window.removeEventListener('online', online); }, [enabled]);
+    useEffect(() => {
+        const online = () => {
+            if (enabled)
+                void syncRef.current();
+        };
+        window.addEventListener('online', online);
+        return () => window.removeEventListener('online', online);
+    }, [enabled]);
     useEffect(() => () => { generation.current++; }, []);
     const signOut = () => { generation.current++; setAccount(null); setEnabled(false); setRemote(null); setStatus('idle'); };
     return <section aria-label={t.title} className="backup-tools"><h2>{t.title}</h2><p>{t.info}</p><p className="hint">{t.privacy}</p>
@@ -117,20 +124,28 @@ export function WorkspaceSync({ lang, onRestored }: {
                 void api(method, 'POST', { username: form.get('username'), password: form.get('password') }, null).then((value: Account) => { generation.current++; setAccount(value); setStatus('idle'); }).catch(() => setStatus('error')).finally(() => setBusy(false));
             }}><label>{t.name}<input name="username" autoComplete="username" required minLength={3} maxLength={40}/></label><label>{t.password}<input name="password" type="password" autoComplete="current-password" required minLength={12} maxLength={128}/></label><button type="submit" value="login" disabled={busy}>{t.login}</button><button type="submit" value="register" disabled={busy}>{t.register}</button></form> : <>
       <p>{t.signed}: {account.username}</p>
-      <button type="button" disabled={busy} onClick={() => { void api('state').then((value: Remote) => { if (!value.data)
-            throw Error('No synced data'); downloadBackup(parseBackup(JSON.stringify(value.data))); }).catch(() => setStatus('error')); }}>{t.serverBackup}</button>
+      <LocalAdviser key={account.id} token={account.token} accountId={account.id} lang={lang}/>
+      <button type="button" disabled={busy} onClick={() => {
+                void api('state').then((value: Remote) => {
+                    if (!value.data)
+                        throw Error('No synced data');
+                    downloadBackup(parseBackup(JSON.stringify(value.data)));
+                }).catch(() => setStatus('error'));
+            }}>{t.serverBackup}</button>
       <label><input type="checkbox" checked={enabled} disabled={busy} onChange={(e) => { setEnabled(e.target.checked); setStatus('idle'); setRemote(null); }}/>{t.enable}</label>
       <button type="button" disabled={!enabled || busy} onClick={() => void sync()}>{t.sync}</button>
       <button type="button" disabled={busy} onClick={() => { void api('logout', 'POST').catch(() => { }); signOut(); }}>{t.logout}</button>
       {remote && <div role="alert"><p>{t.conflict} {t.remote}: {remote.revision} · {remote.data?.saved_fields.length ?? 0} fields · {remote.data?.observations.length ?? 0} visits</p><button type="button" disabled={busy} onClick={() => void sync('mine')}>{t.mine}</button><label><input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)}/>{t.confirm}</label><button type="button" disabled={busy || !replace || !remote.data} onClick={() => void sync('server')}>{t.server}</button></div>}
       <label><input type="checkbox" checked={deleting} onChange={(e) => setDeleting(e.target.checked)}/>{t.deleteConfirm}</label><button type="button" disabled={!deleting || busy} onClick={() => { setBusy(true); void api('account', 'DELETE').then(() => { browserStore()?.setItem(key(account), 'null'); signOut(); }).catch(() => setStatus('error')).finally(() => setBusy(false)); }}>{t.delete}</button>
     </>}
-    <button type="button" onClick={() => { try {
-        downloadBackup(createBackup(browserStore()));
-    }
-    catch {
-        setStatus('error');
-    } }}>{t.backup}</button>
+    <button type="button" onClick={() => {
+            try {
+                downloadBackup(createBackup(browserStore()));
+            }
+            catch {
+                setStatus('error');
+            }
+        }}>{t.backup}</button>
     <p role="status">{t.status}: {busy ? t.busy : t[status]}</p>
   </section>;
 }
