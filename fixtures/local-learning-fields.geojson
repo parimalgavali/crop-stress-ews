@@ -1,0 +1,20 @@
+{
+  "type": "FeatureCollection",
+  "contract": "cropews-fields",
+  "contract_version": 1,
+  "description": "Synthetic rectangles for local software learning only. These are not surveyed or monitored parcels and confer no field access.",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:EPSG:4326" } },
+  "units": { "area_ha": "hectare" },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "field_id": "learning-a", "name": "Learning field A", "district": "Synthetic example" },
+      "geometry": { "type": "Polygon", "coordinates": [[[8.100, 51.500], [8.102, 51.500], [8.102, 51.502], [8.100, 51.502], [8.100, 51.500]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "field_id": "learning-b", "name": "Learning field B", "district": "Synthetic example" },
+      "geometry": { "type": "Polygon", "coordinates": [[[8.104, 51.500], [8.106, 51.500], [8.106, 51.502], [8.104, 51.502], [8.104, 51.500]]] }
+    }
+  ]
+}

@@ -1,17 +1,24 @@
 # crop-stress-ews
 
-Satellite-and-weather forecasting of **relative winter-wheat canopy anomalies in North
-Rhine-Westphalia (NRW)**. For any field and date, it predicts the risk that the field starts
-falling behind its district peers within **7, 14 and 21 days** — a satellite-observable proxy
-event. It is investigated as a *crop-stress early warning*, but the prediction target is the
-canopy anomaly, not a diagnosed stress cause; agronomic interpretation needs independent
-field observation. Inputs are Sentinel-2 optical data, Sentinel-1 radar and DWD weather. The
-reasons are written in plain language, and a one-screen web app can read them aloud.
+An early-warning tool for **winter-wheat fields in North Rhine-Westphalia (NRW), Germany**.
+It uses free satellite images (Sentinel-2 optical, Sentinel-1 radar) and DWD weather data to
+flag fields that are likely to **fall behind their neighbouring fields within 7, 14 or 21 days**.
+Each warning comes with plain-language reasons, in English or German, that the web app can
+read aloud.
+
+What it predicts is a satellite-visible lag against same-district peers, used as a proxy for
+crop stress. It does not diagnose the cause; that still needs someone to check the field.
 
 **Web app:** <https://parimalgavali.github.io/crop-stress-ews/> — static build with historical
 2024/2025 replay ([ADR 0014](docs/decisions/0014-static-pages-demo.md)) and a separate Live view
 for periodically refreshed 2026/27 observations; spring forecasts from 5 April 2027
 ([ADR 0015](docs/decisions/0015-live-season.md)).
+
+**Personal learning workspace:** run account sync, local adviser permissions and visit assignments
+on your own computer using separate browser profiles. No paid hosting, real users or email
+invitations are required. Start with the [local setup and walkthrough](docs/local-workspace.md)
+and [synthetic sample fields](fixtures/local-learning-fields.geojson). Public/default builds
+remain account-free. Real usability sessions and partner field trials are deferred, not completed.
 
 **Reproduce the environment:** `pip install -r requirements-lock.txt` (pinned).
 

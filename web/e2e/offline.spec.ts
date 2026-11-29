@@ -40,7 +40,7 @@ test('a prepared visit pack reopens offline, records a visit and keeps it when t
   await packs.getByRole('button', { name: 'Save selected visits' }).click();
   await expect(packs.getByRole('status')).toContainText('Pack saved.', { timeout: 25000 });
   const cachedUrls = await page.evaluate(async () => {
-    const cache = await caches.open('cropews-v2');
+    const cache = await caches.open('cropews-v3');
     return (await cache.keys()).map((r) => r.url);
   });
   expect(cachedUrls.some((url) => url.endsWith('.js'))).toBe(true);
