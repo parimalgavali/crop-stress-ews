@@ -424,3 +424,12 @@ How it works:
   Live retains worst-first order. Date changes retain selected identity and update warnings.
 - Map focuses only when selected identity changes, preserving pan/zoom during replay. Stale
   field-list requests are ignored. Regression tests cover reversed risks and camera fitting.
+
+## Visit attachments (#184, ADR 0089)
+- ObservationLog supports one resized embedded JPEG photo and optional click-requested location.
+  Preview/removal and preparation/permission/storage failures are visible. No diagnosis/upload.
+- Observation.photo_data/location are additive schema-1 fields. Atomic save retains form on quota
+  failure; unreadable visit data is not overwritten. 700k encoded photo / 3 MiB visits limits.
+- Embedded photo bytes and coordinates now round-trip through JSON and backup/restore, superseding
+  earlier photo exclusion policy. Original/referenced external files remain excluded. CSV omits
+  attachments. Backup generation enforces the same 5 MiB limit as restore.

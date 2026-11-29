@@ -1,3 +1,4 @@
+import { validPhoto } from "./visitAttachments"
 import type { Backup } from './backup'
 import { createBackup } from './backup'
 import { localDataStore, SNAPSHOT_KEY, WORK_KEYS, type LocalStore } from './localStore'
@@ -26,7 +27,7 @@ export function parseBackup(text: string): Backup {
     if (!id(fid) || !Array.isArray(checks) || checks.some((c) => !obj(c) || !day(c.date) || typeof c.ok !== 'boolean' || !member(c.light, [null, 'green', 'amber', 'red']) || !optionalText(c.note, 280))) throw Error('Invalid check')
   }
   for (const o of b.observations) {
-    if (!obj(o) || o.schema_version !== 1 || !id(o.field_id) || !timestamp(o.observed_at) || !member(o.observer_type, OBSERVER_TYPES) || !member(o.symptom, SYMPTOMS) || !member(o.severity, [null, ...SEVERITIES]) || !member(o.suspected_cause, CAUSES) || !member(o.review_status, ['unreviewed', 'reviewed']) || !optionalText(o.note) || !optionalText(o.photo_ref)) throw Error('Invalid visit record')
+    if (!obj(o) || o.schema_version !== 1 || !id(o.field_id) || !timestamp(o.observed_at) || !member(o.observer_type, OBSERVER_TYPES) || !member(o.symptom, SYMPTOMS) || !member(o.severity, [null, ...SEVERITIES]) || !member(o.suspected_cause, CAUSES) || !member(o.review_status, ['unreviewed', 'reviewed']) || !optionalText(o.note) || !optionalText(o.photo_ref) || (o.photo_data !== undefined && !validPhoto(o.photo_data)) || (o.location !== undefined && (!obj(o.location) || typeof o.location.latitude !== 'number' || !Number.isFinite(o.location.latitude) || Math.abs(o.location.latitude) > 90 || typeof o.location.longitude !== 'number' || !Number.isFinite(o.location.longitude) || Math.abs(o.location.longitude) > 180 || typeof o.location.accuracy_m !== 'number' || !Number.isFinite(o.location.accuracy_m) || o.location.accuracy_m < 0 || !timestamp(o.location.recorded_at)))) throw Error('Invalid visit record')
   }
   return b as unknown as Backup
 }

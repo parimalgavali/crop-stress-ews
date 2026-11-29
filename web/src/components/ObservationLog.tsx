@@ -1,3 +1,5 @@
+import { VisitAttachments } from "./VisitAttachments";
+import { ATTACH_TEXT, validPhoto, type Attachments } from "../visitAttachments";
 import { browserStore, unavailableStore, type LocalStore } from "../localStore";
 import { CSV_TEXT, downloadVisitCsv } from "../visitCsv";
 import { OBS_TEXT } from "../observationText";
@@ -42,10 +44,15 @@ export function ObservationLog({ fieldId, lang, expanded = false, store = browse
   const [csvStatus, setCsvStatus] = useState<"saved" | "error" | null>(null);
   const [failed, setFailed] = useState(false);
 
+  const [attachments, setAttachments] = useState<Attachments>({});
+  const [attachmentBusy, setAttachmentBusy] = useState(false);
+
   const mine = all.filter((o) => o.field_id === fieldId);
 
   const save = () => {
+    if (attachmentBusy) return;
     const rec: Observation = {
+      ...attachments,
       schema_version: 1,
       field_id: fieldId,
       observed_at: observedAt,
@@ -66,6 +73,7 @@ export function ObservationLog({ fieldId, lang, expanded = false, store = browse
     }
     setJustSaved(observedAt);
     setNote("");
+    setAttachments({});
     setOpen(false);
   };
 
@@ -94,6 +102,9 @@ export function ObservationLog({ fieldId, lang, expanded = false, store = browse
               {o.severity ? ` (${t.labels[o.severity]})` : ""} ·{" "}
               {t.labels[o.suspected_cause]}
               {o.note ? ` — ${o.note}` : ""}
+              {validPhoto(o.photo_data) && <img className="visit-photo" src={o.photo_data} alt={ATTACH_TEXT[lang].storedPhoto} />}
+              {o.photo_ref && !o.photo_data && <p className="hint">{ATTACH_TEXT[lang].reference}</p>}
+              {o.location && <p>{o.location.latitude}, {o.location.longitude} · {ATTACH_TEXT[lang].accuracy}: {o.location.accuracy_m} m</p>}
             </li>
           ))}
         </ul>
@@ -176,7 +187,8 @@ export function ObservationLog({ fieldId, lang, expanded = false, store = browse
               onChange={(e) => setNote(e.target.value)}
             />
           </label>
-          <button type="submit" className="big-button">
+          <VisitAttachments value={attachments} onChange={setAttachments} onBusy={setAttachmentBusy} lang={lang} />
+          <button type="submit" className="big-button" disabled={attachmentBusy}>
             {t.save}
           </button>
         </form>
