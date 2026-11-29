@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { GROUPS_KEY, readGroups, writeGroups } from './fieldGroups';
+import { GROUPS_KEY, validGroups, readGroups, writeGroups } from './fieldGroups';
 import { createBackup } from './backup';
 import { parseBackup, restoreBackup } from './restore';
 import { localDataStore, SNAPSHOT_KEY } from './localStore';
@@ -21,4 +21,15 @@ it('reads old atomic snapshots and replaces old backups with no groups atomicall
   restoreBackup(store, backup, 'replace'); expect(readGroups(localDataStore(store))).toEqual([]);
   store.setItem(GROUPS_KEY, 'broken');
   expect(readGroups(localDataStore(store))).toEqual([]); // atomic snapshot wins
+});
+
+it('rejects malformed untrusted groups without throwing or overwriting stored data', () => {
+  const valid = { id: 'g', name: 'North', field_ids: ['a'] };
+  for (const value of [null, {}, [null, valid], [valid, null], [{ ...valid, field_ids: [null] }], [valid, { ...valid, id: 'other', name: 'north' }]]) {
+    expect(validGroups(value)).toBe(false);
+  }
+  const store = memory();
+  store.setItem(GROUPS_KEY, JSON.stringify([null, valid]));
+  expect(() => readGroups(store)).toThrow('Unreadable groups');
+  expect(JSON.parse(store.getItem(GROUPS_KEY)!)).toEqual([null, valid]);
 });

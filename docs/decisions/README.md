@@ -80,3 +80,5 @@ evaluation. Amend the status of superseded records instead of deleting them.
 | [0096](0096-local-learning-scope.md) | Owner-approved local learning workspace; real trials deferred | Accepted |
 | [0097](0097-local-adviser-workspace.md) | Local field permissions, assignments and independent review records | Accepted |
 | [0098](0098-learning-scope-and-replay.md) | Personal learning scope and field-required season playback | Accepted |
+
+| [0099](0099-maintainability-boundaries.md) | Frontend boundaries, shared severity and safe group validation | Accepted |

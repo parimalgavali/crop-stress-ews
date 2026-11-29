@@ -1,3 +1,10 @@
+### Maintainability cleanup (ADR 0099)
+- SeasonTimeline owns replay-control rendering; App retains playback/selection state. Browser
+  connectivity lives in useOnline. Shared LEVEL_RANK orders all frontend warning severities.
+- Group validation checks unknown records before accessing fields and uses sets for duplicate
+  IDs/names. Malformed imports fail without replacing stored work. Existing limits are unchanged.
+- Exact duplicated historical memory sections were removed; unique decisions remain.
+
 ### Current scope: personal learning (ADR 0098)
 - The owner is the intended user. Real participant studies (#188) and partner field trials
   (#192) are removed from the active roadmap and closed as not planned. Earlier preparation
@@ -52,25 +59,9 @@
 - Landsat ST check: ~2 usable obs/field/month at 100 m — 10× below 5-day cadence;
   licensing/latency fine. Bounded check failed before implementation.
 
-### EO encoder check rejected (ADR 0069)
-- Frozen embedding is strictly weaker than trained GRU-D, which already failed the
-  2022 gate; input cadence also mismatches Presto/Prithvi. Not run.
-
-### Thermal fusion rejected (ADR 0068)
-- Landsat ST check: ~2 usable obs/field/month at 100 m — 10× below 5-day cadence;
-  licensing/latency fine. Bounded check failed before implementation.
-
-### Thermal fusion rejected (ADR 0068)
-- Landsat ST check: ~2 usable obs/field/month at 100 m — 10× below 5-day cadence;
-  licensing/latency fine. Bounded check failed before implementation.
-
 ### GRU-D corrective rerun (ADR 0067)
 - Post-decay-fix rerun: GRU-D 30d 0.833/0.804/0.792 on 2022 — below LightGBM at every
   horizon; sequence models stay non-adopted. Pre-fix "GRU-D wins" claims superseded.
-
-### Matched peers rejected (ADR 0063)
-- District × soil-class peers (min_peers=5) lose on 2022 at all horizons, both models;
-  district peers stay. `build_features(peer_key=)` kept for future experiments.
 
 ### Matched peers rejected (ADR 0063)
 - District × soil-class peers (min_peers=5) lose on 2022 at all horizons, both models;
@@ -83,10 +74,6 @@
 ### Run budget (ADR 0065)
 - `run_health` emits extraction_minutes/scenes_s2/s1/cache_hit/freshest_s2; health
   line shows "update took X min". Cost tracked as runtime + scenes, not money.
-
-### Weekly digest (ADR 0064)
-- `web/src/live.ts` weeklyDigest: deterministic one-liner over live.scouting —
-  queue size, dominant first reason, freshest s2_days_ago. No LLM.
 
 ### Weekly digest (ADR 0064)
 - `web/src/live.ts` weeklyDigest: deterministic one-liner over live.scouting —
@@ -117,10 +104,6 @@
 ### Evidence card (ADR 0057)
 - `live.evidence` → `payload.evidence`: per-field observation ages, model_version, issued_at,
   usable_peer_count, quality_status (ok/limited/insufficient) + reason codes; null = unknown.
-
-### Environment lock (ADR 0056)
-- `requirements-lock.txt` (pip-compile, all extras, py3.10) pins the full tree; regenerate on dep
-  changes.
 
 ### Environment lock (ADR 0056)
 - `requirements-lock.txt` (pip-compile, all extras, py3.10) pins the full tree; regenerate on dep

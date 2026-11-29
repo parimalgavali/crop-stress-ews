@@ -16,6 +16,7 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import requests
+from shapely.geometry import shape
 
 from cropews.config import CORE_DISTRICTS, PREDICTION_WINDOW
 from cropews.cropmap import predict, season_start
@@ -57,8 +58,9 @@ Cache = tuple[dict | None, pd.DataFrame | None, pd.DataFrame | None]
 
 def _load_cache(path: Path | None) -> Cache:
     """Satellite observations of earlier runs (ADR 0025); empty if absent or unreadable."""
+    if path is None:
+        return None, None, None
     try:
-        assert path is not None
         meta = json.loads((path / "meta.json").read_text())
         return meta, pd.read_parquet(path / "s2.parquet"), pd.read_parquet(path / "s1.parquet")
     except Exception:  # noqa: BLE001 - any problem means a full extraction, which is always valid
@@ -107,10 +109,7 @@ def _subfield_maps(fields: gpd.GeoDataFrame, s2: pd.DataFrame) -> dict:
                 (
                     i
                     for i in sorted(items, key=lambda x: x.properties.get("eo:cloud_cover", 100))
-                    if i.geometry
-                    and __import__("shapely.geometry", fromlist=["shape"])
-                    .shape(i.geometry)
-                    .contains(centroid)
+                    if i.geometry and shape(i.geometry).contains(centroid)
                 ),
                 None,
             )

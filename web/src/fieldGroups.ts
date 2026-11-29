@@ -1,8 +1,37 @@
 import type { LocalStore } from './localStore';
 export const GROUPS_KEY = 'cropews.groups.v1';
 export interface FieldGroup { id: string; name: string; field_ids: string[] }
+const MAX_GROUPS = 50;
+const MAX_FIELDS_PER_GROUP = 2000;
+const MAX_ID_LENGTH = 200;
+const MAX_NAME_LENGTH = 80;
+
+function validId(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0 && value.length <= MAX_ID_LENGTH;
+}
+
+function validGroup(value: unknown): value is FieldGroup {
+  if (!value || typeof value !== 'object') return false;
+  const group = value as Record<string, unknown>;
+  return validId(group.id) &&
+    typeof group.name === 'string' && group.name.trim().length > 0 &&
+    group.name.length <= MAX_NAME_LENGTH && Array.isArray(group.field_ids) &&
+    group.field_ids.length <= MAX_FIELDS_PER_GROUP && group.field_ids.every(validId) &&
+    new Set(group.field_ids).size === group.field_ids.length;
+}
+
 export function validGroups(value: unknown): value is FieldGroup[] {
-  return Array.isArray(value) && value.length <= 50 && value.every((g, i) => g && typeof g === 'object' && typeof g.id === 'string' && g.id.length > 0 && g.id.length <= 200 && typeof g.name === 'string' && g.name.trim().length > 0 && g.name.length <= 80 && Array.isArray(g.field_ids) && g.field_ids.length <= 2000 && g.field_ids.every((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 200) && new Set(g.field_ids).size === g.field_ids.length && value.findIndex((other) => other.id === g.id || other.name.toLowerCase() === g.name.toLowerCase()) === i);
+  if (!Array.isArray(value) || value.length > MAX_GROUPS) return false;
+  const ids = new Set<string>();
+  const names = new Set<string>();
+  for (const group of value) {
+    if (!validGroup(group)) return false;
+    const name = group.name.toLowerCase();
+    if (ids.has(group.id) || names.has(name)) return false;
+    ids.add(group.id);
+    names.add(name);
+  }
+  return true;
 }
 export function readGroups(store: LocalStore | null): FieldGroup[] {
   if (!store) throw Error('Storage unavailable');
