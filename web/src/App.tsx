@@ -1,3 +1,6 @@
+import { useOnline } from "./hooks/useOnline";
+import { SeasonTimeline } from "./components/SeasonTimeline";
+import { LEVEL_RANK } from "./riskLevels";
 import { WorkspaceSync } from "./components/WorkspaceSync";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -9,7 +12,6 @@ import {
   type Scoreboard,
   type FieldCollection,
   type FieldRisk,
-  type Level,
   type LiveSeason,
 } from "./api";
 import { IntroDialog } from "./components/IntroDialog";
@@ -36,23 +38,8 @@ import {
 import { setUrlField, urlField } from "./fieldLink";
 
 const YEARS = [2024, 2025];
-const RANK: Record<Level, number> = { green: 0, amber: 1, red: 2 };
 // Write-protected ntfy server (ADR 0073); no subscribe link without one.
 const NTFY_URL = (import.meta.env.VITE_NTFY_URL ?? "").replace(/\/+$/, "");
-
-function useOnline(): boolean {
-  const [online, setOnline] = useState(navigator.onLine);
-  useEffect(() => {
-    const update = () => setOnline(navigator.onLine);
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    return () => {
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, []);
-  return online;
-}
 
 export default function App() {
   const [lang, setLang] = useState<Lang>(
@@ -177,8 +164,8 @@ export default function App() {
     () =>
       [...(shown?.features ?? [])].sort(
         (a, b) =>
-          (isLive ? RANK[b.properties.level ?? "green"] -
-            RANK[a.properties.level ?? "green"] : 0) ||
+          (isLive ? LEVEL_RANK[b.properties.level ?? "green"] -
+            LEVEL_RANK[a.properties.level ?? "green"] : 0) ||
           a.properties.field_id.localeCompare(b.properties.field_id),
       ),
     [shown, isLive],
@@ -474,50 +461,15 @@ export default function App() {
             })()}
         </footer>
       ) : (
-        <footer className="bar timeline">
-          <button
-            type="button"
-            className="big-button"
-            aria-describedby={!replayFieldSelected ? "replay-field-hint" : undefined}
-            onClick={() => {
-              if (!replayFieldSelected || dates.length === 0) return;
-              if (!playing && dateIdx + 1 >= dates.length) setDateIdx(0);
-              setPlaying(!playing);
-            }}
-            disabled={!replayFieldSelected || dates.length === 0}
-          >
-            <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>{" "}
-            {playing ? s.pause : s.play}
-          </button>
-          {!replayFieldSelected && <p id="replay-field-hint" className="hint" role="status">{s.chooseToPlay}</p>}
-          <div className="date-nav" role="group" aria-label={lang === 'de' ? 'Datum wechseln' : 'Change date'}>
-            <button type="button" disabled={dateIdx <= 0 || !dates.length} onClick={() => { setPlaying(false); setDateIdx((i) => Math.max(0, i - 1)); }}>
-              {lang === 'de' ? 'Vorheriges Datum' : 'Previous date'}
-            </button>
-            <button type="button" disabled={dateIdx >= dates.length - 1 || !dates.length} onClick={() => { setPlaying(false); setDateIdx((i) => Math.min(dates.length - 1, i + 1)); }}>
-              {lang === 'de' ? 'Nächstes Datum' : 'Next date'}
-            </button>
-          </div>
-          <label className="slider">
-            <span>
-              {s.day}:{" "}
-              <strong data-testid="current-date">
-                {date ? formatDate(date, lang) : "–"}
-              </strong>
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={Math.max(dates.length - 1, 0)}
-              value={dateIdx}
-              onChange={(e) => {
-                setPlaying(false);
-                setDateIdx(Number(e.target.value));
-              }}
-              aria-valuetext={date ? formatDate(date, lang) : undefined}
-            />
-          </label>
-        </footer>
+        <SeasonTimeline
+          lang={lang} dates={dates} dateIdx={dateIdx} playing={playing}
+          replayFieldSelected={replayFieldSelected}
+          onToggle={() => {
+            if (!playing && dateIdx + 1 >= dates.length) setDateIdx(0);
+            setPlaying(!playing);
+          }}
+          onDateChange={(index) => { setPlaying(false); setDateIdx(index); }}
+        />
       )}
     </div>
   );

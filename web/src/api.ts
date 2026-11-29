@@ -1,3 +1,4 @@
+import { LEVEL_RANK } from "./riskLevels";
 export type Level = 'green' | 'amber' | 'red'
 
 export interface Reason {
@@ -57,7 +58,6 @@ export interface StaticSeason {
   risk: Record<string, Record<string, StaticEntry[]>>
 }
 
-const RANK: Record<Level, number> = { green: 0, amber: 1, red: 2 }
 const seasons = new Map<number, Promise<StaticSeason>>()
 
 export function loadSeason(year: number): Promise<StaticSeason> {
@@ -76,7 +76,7 @@ export function loadSeason(year: number): Promise<StaticSeason> {
 export function staticFields(s: StaticSeason, date: string): FieldCollection {
   const worst = (fid: string): Level | null =>
     (s.risk[fid]?.[date] ?? []).reduce<Level | null>(
-      (acc, [, , lvl]) => (acc === null || RANK[lvl] > RANK[acc] ? lvl : acc),
+      (acc, [, , lvl]) => (acc === null || LEVEL_RANK[lvl] > LEVEL_RANK[acc] ? lvl : acc),
       null,
     )
   return {

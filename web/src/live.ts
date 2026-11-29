@@ -1,3 +1,4 @@
+import { LEVEL_RANK } from "./riskLevels";
 import { comparisonContext, type ChartContext } from "./chartContext";
 import type {
   Conditions,
@@ -440,7 +441,6 @@ export function staleNotice(
   return days > STALE_DAYS ? T[lang].stale(days) : null;
 }
 
-const LEVEL_RANK: Record<Level, number> = { green: 0, amber: 1, red: 2 };
 
 /** Worst traffic light across a field's horizons; null when the field has no lights. */
 export function worstLevel(risk: FieldRisk | undefined): Level | null {
