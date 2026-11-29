@@ -114,11 +114,9 @@ def _factual(code: str, row: pd.Series) -> bool:
         vals = [row[c] for c in row.index if c.endswith("_peer_anom") and pd.notna(row[c])]
         return bool(vals) and min(vals) < 0
     if code == "no_clear_image":
-        for c in row.index:
-            if c.startswith("missingindicator_") and row.get(c) == 1:
-                return True
-        vals = [row[c] for c in row.index if c.endswith("days_since") and pd.notna(row[c])]
-        return bool(vals) and max(vals) > STALE_DAYS
+        # Radar and weather missingness cannot establish optical image coverage.
+        v = row.get("s2_days_since")
+        return bool(pd.notna(v) and v > STALE_DAYS)
     if code == "dry_spell":
         v = row.get("water_balance_30d")
         return bool(pd.notna(v) and v < 0)

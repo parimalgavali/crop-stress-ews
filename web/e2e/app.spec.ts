@@ -590,3 +590,20 @@ for (const lang of ['EN','DE'] as const) {
     await expect(page.getByTestId('current-date')).toHaveText(date!);
   });
 }
+
+test('late dates from an old season cannot overwrite the selected year', async ({ page }) => {
+  let release: (() => void) | undefined;
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.route('**/api/dates?*', async (route) => {
+    const year = new URL(route.request().url()).searchParams.get('year');
+    if (year === '2024') { await pending; await route.fulfill({ json: ['2024-05-05'] }); }
+    else await route.fulfill({ json: ['2025-06-01'] });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByRole('button', { name: '2025', exact: true }).click();
+  await expect(page.getByTestId('current-date')).toHaveText('1 June');
+  const oldResponse = page.waitForResponse((r) => r.url().includes('/api/dates?') && r.url().includes('2024'));
+  release!(); await oldResponse;
+  await expect(page.getByTestId('current-date')).toHaveText('1 June');
+});

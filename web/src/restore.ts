@@ -1,10 +1,9 @@
 import { validGroups, type FieldGroup } from "./fieldGroups"
 import { validBoundary } from "./importFields"
-import { validPhoto } from "./visitAttachments"
 import type { Backup } from './backup'
 import { createBackup } from './backup'
 import { localDataStore, SNAPSHOT_KEY, WORK_KEYS, type LocalStore } from './localStore'
-import { SYMPTOMS, SEVERITIES, CAUSES, OBSERVER_TYPES } from './observations'
+import { validObservation } from './observations'
 
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024
 const obj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -31,7 +30,7 @@ export function parseBackup(text: string): Backup {
     if (!id(fid) || !Array.isArray(checks) || checks.some((c) => !obj(c) || !day(c.date) || typeof c.ok !== 'boolean' || !member(c.light, [null, 'green', 'amber', 'red']) || !optionalText(c.note, 280))) throw Error('Invalid check')
   }
   for (const o of b.observations) {
-    if (!obj(o) || o.schema_version !== 1 || !id(o.field_id) || !timestamp(o.observed_at) || !member(o.observer_type, OBSERVER_TYPES) || !member(o.symptom, SYMPTOMS) || !member(o.severity, [null, ...SEVERITIES]) || !member(o.suspected_cause, CAUSES) || !member(o.review_status, ['unreviewed', 'reviewed']) || !optionalText(o.note) || !optionalText(o.photo_ref) || (o.photo_data !== undefined && !validPhoto(o.photo_data)) || (o.location !== undefined && (!obj(o.location) || typeof o.location.latitude !== 'number' || !Number.isFinite(o.location.latitude) || Math.abs(o.location.latitude) > 90 || typeof o.location.longitude !== 'number' || !Number.isFinite(o.location.longitude) || Math.abs(o.location.longitude) > 180 || typeof o.location.accuracy_m !== 'number' || !Number.isFinite(o.location.accuracy_m) || o.location.accuracy_m < 0 || !timestamp(o.location.recorded_at)))) throw Error('Invalid visit record')
+    if (!validObservation(o)) throw Error('Invalid visit record')
   }
   return b as unknown as Backup
 }
@@ -40,9 +39,9 @@ const unique = (items: unknown[]) => [...new Map(items.map((v) => [JSON.stringif
 export function restoreBackup(raw: LocalStore | null, incoming: Backup, mode: 'merge' | 'replace'): Backup {
   if (!raw) throw Error('Storage unavailable')
   const store = localDataStore(raw)
-  const current = parseBackup(JSON.stringify(createBackup(store)))
   const next = parseBackup(JSON.stringify(incoming))
   if (mode === 'merge') {
+    const current = parseBackup(JSON.stringify(createBackup(store)))
     next.saved_fields = [...next.saved_fields.filter((f) => !current.saved_fields.some((c) => (c as Record<string, unknown>).field_id === (f as Record<string, unknown>).field_id)), ...current.saved_fields]
     next.checks = Object.fromEntries([...new Set([...Object.keys(current.checks), ...Object.keys(next.checks)])].map((fid) => [fid, unique([...(Object.prototype.hasOwnProperty.call(current.checks, fid) ? current.checks[fid] as unknown[] : []), ...(Object.prototype.hasOwnProperty.call(next.checks, fid) ? next.checks[fid] as unknown[] : [])]).sort((a, b) => String((a as Record<string, unknown>).date).localeCompare(String((b as Record<string, unknown>).date)))]))
     next.observations = unique([...current.observations, ...next.observations])

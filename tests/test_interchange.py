@@ -131,3 +131,35 @@ def test_simulated_adapter_maps_and_validates() -> None:
 def test_simulated_adapter_rejects_unmarked_doc() -> None:
     with pytest.raises(ContractError, match="adapter"):
         adapt_simulated_export('{"type": "FeatureCollection", "features": []}')
+
+
+@pytest.mark.parametrize("mutation", ["crs", "coordinates", "range", "open", "duplicate", "null"])
+def test_fields_reject_malformed_boundaries_and_identifiers(mutation: str) -> None:
+    doc = json.loads(export_fields_geojson(_fields_frame()))
+    if mutation == "crs":
+        doc["crs"]["properties"]["name"] = "INVALID-EPSG:43260"
+    elif mutation == "coordinates":
+        del doc["features"][0]["geometry"]["coordinates"]
+    elif mutation == "range":
+        doc["features"][0]["geometry"]["coordinates"][0][1][0] = 181
+    elif mutation == "open":
+        doc["features"][0]["geometry"]["coordinates"][0][-1] = [9, 52]
+    elif mutation == "duplicate":
+        doc["features"].append(doc["features"][0])
+    else:
+        doc = None
+    with pytest.raises(ContractError):
+        import_fields_geojson(json.dumps(doc))
+
+
+def test_validation_cli_requires_kind() -> None:
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "scripts/import_validate.py", "unused.json"],
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 2
+    assert "--kind" in result.stderr and "Traceback" not in result.stderr

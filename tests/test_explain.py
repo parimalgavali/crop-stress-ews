@@ -97,3 +97,14 @@ def test_missing_image_claim_requires_real_missingness() -> None:
     if rs2 and rs2[0]["code"] == "no_clear_image":
         assert rs2[0]["kind"] == "attribution"
         assert "No clear" not in rs2[0]["text_en"]
+
+
+def test_optical_image_claim_ignores_stale_radar_and_other_missing_features() -> None:
+    contrib = pd.DataFrame([{"no_clear_image": 1.0}])
+    for row in [
+        {"s2_days_since": 0.0, "s1_asc_days_since": 30.0},
+        {"s1_desc_days_since": 30.0},
+        {"missingindicator_soil_moist_pct": 1.0},
+    ]:
+        assert top_reasons(contrib, pd.DataFrame([row]))[0][0]["kind"] == "attribution"
+    assert top_reasons(contrib, pd.DataFrame([{"s2_days_since": 30.0}]))[0][0]["kind"] == "fact"

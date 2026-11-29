@@ -6,6 +6,7 @@ import { OBS_TEXT } from "../observationText";
 import { useState } from "react";
 import {
   addObservation,
+  MAX_NOTE_LENGTH,
   exportEnvelope,
   loadObservations,
   OBSERVER_TYPES,
@@ -183,6 +184,7 @@ export function ObservationLog({ fieldId, lang, expanded = false, store = browse
             {t.note}{" "}
             <input
               type="text"
+              maxLength={MAX_NOTE_LENGTH}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />

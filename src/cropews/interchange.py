@@ -11,6 +11,7 @@ Contract versions: fields v1, scores v1, observations v1 (mirrors the web app's
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timezone
 
 import pandas as pd
@@ -100,31 +101,86 @@ def import_fields_geojson(text: str) -> pd.DataFrame:
         doc = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ContractError(f"not valid JSON: {exc}") from exc
-    if doc.get("contract") != "cropews-fields":
+    if not isinstance(doc, dict) or doc.get("contract") != "cropews-fields":
         raise ContractError("missing or wrong 'contract' marker")
     if doc.get("contract_version") != CONTRACT_VERSION:
-        raise ContractError(f"unsupported contract_version {doc.get('contract_version')}")
-    crs = (doc.get("crs") or {}).get("properties", {}).get("name", "")
-    if REQUIRED_CRS not in crs:
-        raise ContractError(f"CRS must be {REQUIRED_CRS}, got {crs!r}")
+        raise ContractError("unsupported contract_version")
+    crs = doc.get("crs")
+    props = crs.get("properties") if isinstance(crs, dict) else None
+    name = props.get("name") if isinstance(props, dict) else None
+    if name not in (REQUIRED_CRS, f"urn:ogc:def:crs:{REQUIRED_CRS}"):
+        raise ContractError(f"CRS must be {REQUIRED_CRS}")
+    features = doc.get("features")
+    if doc.get("type") != "FeatureCollection" or not isinstance(features, list):
+        raise ContractError("features must be a FeatureCollection list")
     rows = []
-    for i, feat in enumerate(doc.get("features", [])):
-        props = feat.get("properties", {})
-        geom = feat.get("geometry") or {}
-        if not props.get("field_id"):
-            raise ContractError(f"feature {i}: field_id missing")
-        if geom.get("type") not in ("Polygon", "MultiPolygon"):
-            raise ContractError(f"feature {i}: geometry must be Polygon or MultiPolygon")
+    seen: set[str] = set()
+    for i, feat in enumerate(features):
+        if not isinstance(feat, dict) or feat.get("type") != "Feature":
+            raise ContractError(f"feature {i}: expected Feature")
+        props = feat.get("properties")
+        if not isinstance(props, dict):
+            raise ContractError(f"feature {i}: properties missing")
+        fid = props.get("field_id")
+        if not isinstance(fid, str) or not fid.strip() or len(fid) > 180 or fid in seen:
+            raise ContractError(f"feature {i}: invalid or duplicate field_id")
+        geom = feat.get("geometry")
+        if not _valid_boundary(geom):
+            raise ContractError(f"feature {i}: invalid Polygon or MultiPolygon coordinates")
+        area = props.get("area_ha")
+        if area is not None and (
+            isinstance(area, bool)
+            or not isinstance(area, (int, float))
+            or not math.isfinite(area)
+            or area <= 0
+        ):
+            raise ContractError(f"feature {i}: area_ha must be positive and finite")
+        seen.add(fid)
         rows.append(
             {
-                "field_id": str(props["field_id"]),
+                "field_id": fid,
                 "district": props.get("district"),
                 "crop": props.get("crop"),
-                "area_ha": props.get("area_ha"),
+                "area_ha": area,
                 "geometry": geom,
             }
         )
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=["field_id", "district", "crop", "area_ha", "geometry"])
+
+
+def _valid_boundary(geometry: object) -> bool:
+    """Validate finite, closed geographic rings before passing them to Shapely."""
+    from shapely.geometry import shape
+
+    if not isinstance(geometry, dict):
+        return False
+    coordinates = geometry.get("coordinates")
+    polygons = [coordinates] if geometry.get("type") == "Polygon" else coordinates
+    if geometry.get("type") not in ("Polygon", "MultiPolygon"):
+        return False
+    if not isinstance(polygons, list) or not polygons:
+        return False
+    for polygon in polygons:
+        if not isinstance(polygon, list) or not polygon:
+            return False
+        for ring in polygon:
+            if not isinstance(ring, list) or len(ring) < 4 or ring[0] != ring[-1]:
+                return False
+            for point in ring:
+                if not isinstance(point, list) or len(point) != 2:
+                    return False
+                if any(
+                    isinstance(n, bool) or not isinstance(n, (int, float)) or not math.isfinite(n)
+                    for n in point
+                ):
+                    return False
+                if abs(point[0]) > 180 or abs(point[1]) > 90:
+                    return False
+    try:
+        boundary = shape(geometry)
+        return bool(not boundary.is_empty and boundary.is_valid and boundary.area > 0)
+    except (ValueError, TypeError):
+        return False
 
 
 def export_scores_csv(scores: pd.DataFrame) -> str:

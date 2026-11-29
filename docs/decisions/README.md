@@ -82,3 +82,5 @@ evaluation. Amend the status of superseded records instead of deleting them.
 | [0098](0098-learning-scope-and-replay.md) | Personal learning scope and field-required season playback | Accepted |
 
 | [0099](0099-maintainability-boundaries.md) | Frontend boundaries, shared severity and safe group validation | Accepted |
+
+| [0100](0100-review-correctness.md) | Persistence, restore, request, import and benchmark correctness fixes | Accepted |

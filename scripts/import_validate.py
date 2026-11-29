@@ -1,7 +1,7 @@
 """Validate an interchange document against the cropews contract.
 
 Usage:
-    python scripts/import_validate.py <file> [--kind fields|scores|observations|adapter]
+    python scripts/import_validate.py <file> --kind fields|scores|observations|adapter
 """
 
 from __future__ import annotations
@@ -24,7 +24,9 @@ from cropews.interchange import (  # noqa: E402
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("file", type=Path)
-    ap.add_argument("--kind", choices=["fields", "scores", "observations", "adapter"])
+    ap.add_argument(
+        "--kind", choices=["fields", "scores", "observations", "adapter"], required=True
+    )
     args = ap.parse_args()
     text = args.file.read_text()
     try:
@@ -37,7 +39,7 @@ def main() -> None:
             "fields": import_fields_geojson,
             "scores": import_scores_csv,
             "observations": import_observations,
-        }[args.kind or ""]
+        }[args.kind]
         df = fn(text)
         print(f"{args.kind} OK: {len(df)} rows")
     except ContractError as exc:

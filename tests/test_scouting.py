@@ -44,3 +44,35 @@ def test_queue_capture_beats_random_on_correlated_scores() -> None:
     out = queue_capture(scores, targets, horizon=14, k=10, random_draws=50)
     assert out["capture_model"] > out["capture_random"]
     assert out["dates"] > 0
+
+
+def test_capture_is_invariant_to_score_row_order() -> None:
+    from cropews.scouting import queue_capture
+
+    scores = pd.DataFrame(
+        [
+            ("a", "2024-05-01", 0.9),
+            ("a", "2024-05-06", 0.1),
+            ("b", "2024-05-01", 0.1),
+            ("b", "2024-05-06", 0.9),
+        ],
+        columns=["field_id", "date", "risk"],
+    )
+    targets = scores[["field_id", "date"]].assign(in_event=lambda x: x.field_id == "a")
+    expected = queue_capture(scores, targets, 7, 1)
+    assert expected["capture_persistence"] == 0.5
+    for seed in range(5):
+        assert queue_capture(scores.sample(frac=1, random_state=seed), targets, 7, 1) == expected
+
+
+def test_capture_ties_have_a_stable_field_id_order() -> None:
+    from cropews.scouting import queue_capture
+
+    scores = pd.DataFrame(
+        [(f, d, 0.5) for d in ["2024-05-01", "2024-05-06"] for f in ["a", "b"]],
+        columns=["field_id", "date", "risk"],
+    )
+    targets = scores[["field_id", "date"]].assign(in_event=lambda x: x.field_id == "a")
+    expected = queue_capture(scores, targets, 7, 1)
+    assert expected["capture_model"] == 1.0
+    assert queue_capture(scores.iloc[::-1], targets, 7, 1) == expected

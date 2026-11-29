@@ -1,3 +1,13 @@
+### Review correctness fixes (ADR 0100)
+- Check/note persistence failures are visible; untouched notes stay intact. Replacement restore
+  validates incoming data without requiring damaged current records to be readable.
+- Visit writes/restores share one record validator and 10,000-character note limit.
+- Season-date responses ignore obsolete requests; map readiness replays selection/focus/draft.
+- Field import validates exact CRS and geographic polygon coordinates; CLI kind is required.
+- Optical-coverage facts require stale optical evidence, not radar/weather missingness.
+- Scouting persistence values and keys use the same sorted rows. Historical comparisons are
+  withdrawn pending rerun; required historical data is unavailable in this checkout.
+
 ### Maintainability cleanup (ADR 0099)
 - SeasonTimeline owns replay-control rendering; App retains playback/selection state. Browser
   connectivity lives in useOnline. Shared LEVEL_RANK orders all frontend warning severities.
@@ -99,7 +109,8 @@
 
 ### Scouting queue (ADR 0058)
 - `scouting.scout_queue` (14d, budget 10, stable tie-break, unavailable visible) →
-  `payload.scouting`; `queue_capture` benchmark beats persistence/random on held seasons.
+  `payload.scouting`. Historical capture comparisons are superseded by ADR 0100: the
+  persistence calculation misaligned sorted values and field/date keys. Rerun before claiming superiority.
 
 ### Evidence card (ADR 0057)
 - `live.evidence` → `payload.evidence`: per-field observation ages, model_version, issued_at,

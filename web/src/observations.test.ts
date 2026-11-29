@@ -27,3 +27,13 @@ describe('observations', () => {
     expect(env.exported_at).toBeTruthy()
   })
 })
+
+it('rejects oversized notes before saving and round-trips accepted notes through backup', async () => {
+  const { createBackup } = await import('./backup')
+  const { parseBackup } = await import('./restore')
+  const store = mem()
+  expect(() => addObservation(store, { ...rec, note: 'x'.repeat(10001) })).toThrow('Invalid visit record')
+  expect(loadObservations(store)).toEqual([])
+  addObservation(store, { ...rec, note: 'x'.repeat(10000) })
+  expect(parseBackup(JSON.stringify(createBackup(store))).observations).toHaveLength(1)
+})

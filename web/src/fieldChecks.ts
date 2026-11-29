@@ -26,11 +26,7 @@ export function loadChecks(store: Store): Record<string, FieldCheck[]> {
 }
 
 function save(store: Store, all: Record<string, FieldCheck[]>) {
-  try {
-    store.setItem(STORAGE_KEY, JSON.stringify(all));
-  } catch {
-    // Private mode or full storage: the check just isn't kept.
-  }
+  store.setItem(STORAGE_KEY, JSON.stringify(all));
 }
 
 export function addCheck(store: Store, fieldId: string, check: FieldCheck) {
@@ -90,6 +86,7 @@ export const CHECK_STRINGS = {
     noteHint: "e.g. waterlogged at the lower end",
     noteSave: "Save note",
     noteSaved: "Saved",
+    error: "Could not save. Your browser storage may be full or unavailable. Your change was not saved.",
   },
   de: {
     ask: "Auf dem Feld gewesen? Sag dem Handy, was du gesehen hast:",
@@ -105,6 +102,7 @@ export const CHECK_STRINGS = {
     noteHint: "z. B. am unteren Ende nass",
     noteSave: "Notiz speichern",
     noteSaved: "Gespeichert",
+    error: "Speichern fehlgeschlagen. Der Browserspeicher ist voll oder nicht verfügbar. Die Änderung wurde nicht gespeichert.",
   },
 };
 
