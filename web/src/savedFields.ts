@@ -1,5 +1,5 @@
 /** Personal names refer only to stable Live field ids (ADR 0034). */
-export interface SavedField { field_id: string; name: string; district: string }
+export interface SavedField { field_id: string; name: string; district: string; source?: "imported"; boundary?: GeoJSON.Geometry; imported_id?: string; crop?: string }
 export const SAVED_FIELDS_KEY = 'cropews.saved-fields.v1'
 import type { LocalStore } from './localStore'
 export { browserStore, type LocalStore } from './localStore'

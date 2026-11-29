@@ -72,3 +72,4 @@ evaluation. Amend the status of superseded records instead of deleting them.
 | [0088](0088-stable-replay-fields.md) | Permanent field labels, stable replay order and camera during date updates | Accepted |
 | [0089](0089-visit-attachments.md) | Local visit photo bytes and optional recorded position, including backup | Accepted |
 | [0090](0090-selected-field-report.md) | Previewed adviser report with explicit private-data choices | Accepted |
+| [0091](0091-boundary-import.md) | Previewed contract-based local boundary import | Accepted |
