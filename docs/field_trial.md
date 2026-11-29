@@ -31,7 +31,7 @@ Participation and record sharing are optional; do not contact or recruit anyone 
 
 ## Use the existing app
 
-Select a monitored field in **Live → More things you can do → Field visit record**. Record
+Select a monitored field in **Live → Start a field visit → Field visit record**. Record
 what was seen, when, who visited, severity and suspected cause ("not sure" is allowed).
 These records stay in that browser on that device. **Export all records (JSON)** downloads a
 copy; clearing browser storage can remove records. Arrange exports with participants before
@@ -39,7 +39,8 @@ collection and transfer them only by an agreed private route.
 
 The current form does not have dedicated fields for visit duration, selection group, alert
 issue date or reviewer decisions. Keep those in a separate agreed study sheet linked by field
-id and visit date. The exported `review_status` starts as `unreviewed`; review decisions belong
+id and visit date. Embedded visit photos and optional recorded coordinates now accompany the JSON/backup export;
+CSV omits attachments and does not restore the app. The exported `review_status` starts as `unreviewed`; review decisions belong
 in that sheet. A thumbs-up/down check is not a confirmed diagnosis or a training label.
 
 ## Decide whether it helped
