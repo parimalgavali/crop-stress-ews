@@ -1,3 +1,7 @@
+import { ImportFields } from "./ImportFields";
+import { Boundary } from "./Boundary";
+import { IMPORT_TEXT } from "../importFields";
+import { ObservationLog } from "./ObservationLog";
 import { useState } from 'react'
 import type { LiveSeason } from '../api'
 import { STRINGS, type Lang } from '../i18n'
@@ -20,19 +24,21 @@ export function MyFields({ live, selected, onSelect, lang, store = browserStore(
     <p className="hint">{t.privacy}</p>
     {!fields.length && <p>{t.empty}</p>}
     <ul>{fields.map((f) => {
-      const available = live?.fields.features.some((x) => x.properties.field_id === f.field_id)
+      const available = f.source !== "imported" && live?.fields.features.some((x) => x.properties.field_id === f.field_id)
       const level = available ? worstLevel(live?.risk?.[f.field_id]) : null
       const label = !live ? t.loading : !available ? t.unavailable : level ? STRINGS[lang].level[level] : t.noForecast
       return <li key={f.field_id}>
         <button type="button" disabled={!available} onClick={() => onSelect(f.field_id)}>{f.name || f.field_id}</button>
-        <span> · {f.district} · {label}</span>{' '}
+        <span> · {f.district} · {f.source === "imported" ? IMPORT_TEXT[lang].warning : label}</span>{' '}
         <button type="button" aria-label={`${t.remove}: ${f.name || f.field_id}`} onClick={() => update(fields.filter((x) => x.field_id !== f.field_id), 'removed')}>{t.remove}</button>
+        {f.source === "imported" && f.boundary && <details><summary>{IMPORT_TEXT[lang].preview}: {f.name}</summary><Boundary geometry={f.boundary} label={f.name} /><ObservationLog fieldId={f.field_id} lang={lang} /></details>}
       </li>
     })}</ul>
+    <ImportFields lang={lang} fields={fields} store={store} onChange={setFields} />
     {current && <form key={current.properties.field_id} onSubmit={(event) => {
       event.preventDefault()
       const name = String(new FormData(event.currentTarget).get('name') ?? '').trim().slice(0, 80)
-      const field = { field_id: current.properties.field_id, name, district: current.properties.district }
+      const field = { ...fields.find((f) => f.field_id === selected), field_id: current.properties.field_id, name, district: current.properties.district }
       update([...fields.filter((f) => f.field_id !== field.field_id), field], 'saved')
     }}>
       <label htmlFor="saved-field-name">{t.name}</label>

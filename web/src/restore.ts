@@ -1,3 +1,4 @@
+import { validBoundary } from "./importFields"
 import { validPhoto } from "./visitAttachments"
 import type { Backup } from './backup'
 import { createBackup } from './backup'
@@ -21,6 +22,7 @@ export function parseBackup(text: string): Backup {
   const ids = new Set<string>()
   for (const f of b.saved_fields) {
     if (!obj(f) || !id(f.field_id) || !str(f.name, 80) || !str(f.district, 200) || ids.has(f.field_id as string)) throw Error('Invalid field')
+    if (f.source !== undefined && (f.source !== 'imported' || !validBoundary(f.boundary) || !id(f.imported_id) || f.field_id !== `imported:${f.imported_id}` || (f.crop !== undefined && !str(f.crop, 200)))) throw Error('Invalid imported field')
     ids.add(f.field_id as string)
   }
   for (const [fid, checks] of Object.entries(b.checks)) {

@@ -441,3 +441,10 @@ How it works:
   remote resources or automatic sharing. Native share unsupported/error -> explicit download.
 - Public summary deliberately excludes private field-check/read-aloud notes. Ordinary field
   links do not include local records. Existing print and links remain available.
+
+## Boundary import (#186, ADR 0091)
+- ImportFields supports cropews-fields v1 GeoJSON, explicit EPSG:4326; <=1 MiB/100 features.
+  Preview outlines/names and invalid/duplicate counts before atomic approval. No GIS topology repair.
+- Imported saved fields retain source/boundary/crop/imported_id; namespaced field_id prevents
+  collisions with monitored forecasts. My fields shows unmonitored outlines and visit logs.
+- Existing backup/restore includes and validates imported boundaries; no new storage key/upload.

@@ -521,3 +521,20 @@ test('adviser report previews selected visits and only downloads opted-in privat
   expect(html).toContain('standing water'); expect(html).toContain('2026-11-28');
   expect(html).not.toContain('PRIVATE GATE CODE'); expect(html).not.toContain('51.123456');
 });
+
+test('boundary file preview requires approval and imported fields never become monitored forecasts', async ({ page }) => {
+  await page.route('**/live/latest.json', (route) => route.fulfill({ json: { as_of: '2026-11-29', attribution: 'test', fields: { type: 'FeatureCollection', features: [] }, conditions: {} } }));
+  await page.goto('/?field=unknown'); await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByText('Import field boundaries', { exact: true }).click();
+  const file = { type: 'FeatureCollection', contract: 'cropews-fields', contract_version: 1, crs: { properties: { name: 'EPSG:4326' } }, features: [{ type: 'Feature', properties: { field_id: 'north', name: 'North farm' }, geometry: square(8) }] };
+  await page.getByLabel('Choose GeoJSON field file').setInputFiles({ name: 'fields.geojson', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect(page.getByRole('img', { name: 'Boundary preview: North farm' })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('cropews.saved-fields.v1'))).toBeNull();
+  await page.getByRole('button', { name: 'Add previewed fields' }).click();
+  const mine = page.getByRole('region', { name: 'My fields', exact: true });
+  await expect(mine.getByRole('button', { name: 'North farm', exact: true })).toBeDisabled();
+  await expect(mine).toContainText('not a monitored field');
+  await page.reload(); await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await mine.getByRole('button', { name: 'Remove: North farm', exact: true }).click();
+  await expect(mine.getByRole('button', { name: 'North farm', exact: true })).toHaveCount(0);
+});
