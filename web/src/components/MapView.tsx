@@ -63,6 +63,7 @@ export function MapView({
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const fitted = useRef(false);
+  const focusedField = useRef<string | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
   const onMapClickRef = useRef(onMapClick);
@@ -163,9 +164,13 @@ export function MapView({
   }, [fields]);
 
   useEffect(() => {
+    if (!selected) { focusedField.current = null; return; }
+    if (focusedField.current === selected) return;
     const f = fields?.features.find((x) => x.properties.field_id === selected);
-    if (map.current && f)
+    if (map.current && f) {
       map.current.fitBounds(bounds([f]), { padding: 80, maxZoom: 14 });
+      focusedField.current = selected;
+    }
   }, [selected, fields]);
 
   useEffect(() => {
