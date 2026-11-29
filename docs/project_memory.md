@@ -499,3 +499,7 @@ How it works:
 
 - fixtures/local-learning-fields.geojson supplies explicitly synthetic unmonitored rectangles for
   trying local visits/sync/adviser access without real farm data, GPS or recruited participants.
+
+- Repository scope reconciliation: #188/#192 are closed as not_planned/deferred based on the
+  owner's learning-only clarification, not as completed experiments. #190/#191 local variants
+  are implemented in PR #219/#220 and await merge. README links the self-guided local walkthrough.
