@@ -380,7 +380,7 @@ export default function App() {
                     lang={lang}
                   />
                 )}
-                <LiveCard hideSpeech onSummary={receiveSummary} key={`${selected}-${localRevision}`}
+                <LiveCard hideSpeech reportWarning={selectedRisk ? speechText(selectedRisk, lang) : undefined} reportIssuedAt={selectedRisk?.date} onSummary={receiveSummary} key={`${selected}-${localRevision}`}
                   cond={live.conditions[liveField.properties.field_id]}
                   crop={liveField.properties.declared_crop}
                   district={liveField.properties.district}

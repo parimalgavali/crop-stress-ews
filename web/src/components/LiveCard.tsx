@@ -1,3 +1,4 @@
+import { FieldReport } from "./FieldReport";
 import { useEffect, useRef, useState } from "react";
 import type {
   Conditions,
@@ -32,6 +33,8 @@ import { VISIT_TEXT } from "../visitText";
 
 interface Props {
   hideSpeech?: boolean;
+  reportWarning?: string;
+  reportIssuedAt?: string;
   onSummary?: (text: string) => void;
   cond: Conditions;
   crop: string;
@@ -61,6 +64,8 @@ interface Props {
 
 export function LiveCard({
   hideSpeech = false,
+  reportWarning,
+  reportIssuedAt,
   onSummary,
   cond,
   crop,
@@ -267,6 +272,7 @@ export function LiveCard({
               </button>
             </div>
             {copied && <p role="status">{l.linkCopied}</p>}
+            <FieldReport key={fieldId + lang} fieldId={fieldId} district={district} asOf={asOf} issuedAt={reportIssuedAt} lang={lang} summary={[notice, reportWarning ?? s.missingRiskNote, qualitySummary, ...lines.map((line) => line.text)].filter(Boolean).join(". ")} />
           </details>
         )}
         {fieldId && (
