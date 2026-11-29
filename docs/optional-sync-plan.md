@@ -112,19 +112,24 @@ Proposed pilot policy, to disclose before enabling sync:
 No central records exist today, so these retention jobs are not running. The operator must verify
 actual provider behaviour, contractual terms and any applicable privacy obligations before GO.
 
-## Required evidence before changing NO-GO to GO
+## Implementation GO and release GO are separate decisions
 
 1. Record provider/project, specific region, operating owner, approved budget/quotas and rollback
    destination. Configure auth, private storage and secure server secret delivery.
 2. Review plain-language data/retention/deletion notices, consent choices and export format.
+After items 1–2, record a narrowly scoped **GO for staging implementation** and begin #190
+against that supported environment. This does not permit a live service or transfer of real
+participant data. The implementation then has to produce the following release evidence:
+
 3. Demonstrate owner A/B/signed-out isolation with real service policies, including photos,
    guessed ids, import/restore, views/functions and account switching. Add CI policy checks.
 4. Demonstrate offline/online retry, simultaneous edits, visible conflicts, deletion versus stale
    queue, sign-out during upload and revoked access without losing local work.
 5. Demonstrate database **and photo** backup/restore, export and deletion against the stated
    retention limits. Verify spend alerts and a safe pilot shutdown.
-6. Record GO in an ADR only after this evidence exists. Then implement #190 and validate it before
-   adviser invitations/reviews in #191. A simulated UI or local mock is not completed device sync.
+6. Record **GO for release** only after items 3–5 pass with the implemented service. Complete
+   #190 validation before adviser invitations/reviews in #191. A simulated UI or local mock is
+   not completed device sync.
 
 Until then #190/#191 stay open. No shared-storage implementation, credentials, invitations or
 uploads have been added as a workaround for their prerequisites.

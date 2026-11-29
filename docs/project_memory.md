@@ -468,3 +468,6 @@ How it works:
   region/RLS assumptions checked against official sources 2026-11-29.
 - Current NO-GO: missing supported project/operator/budget and real isolation/backup evidence.
   #190/#191 remain open; no sync UI/mock, upload, credentials or automatic invitations added.
+
+- Sync implementation GO (supported staging + operator/budget/design) is separate from release
+  GO (real isolation/conflict/backup evidence produced by implementation). Neither exists today.
