@@ -19,6 +19,8 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from cropews.local_adviser import install_adviser_routes
+
 
 class Credentials(BaseModel):
     username: str = Field(min_length=3, max_length=40)
@@ -203,6 +205,7 @@ def create_app(database: str | Path) -> FastAPI:
         response.headers["Cache-Control"] = "no-store"
         return response
 
+    install_adviser_routes(app, connect, user)
     return app
 
 

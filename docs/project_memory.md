@@ -486,3 +486,16 @@ How it works:
 - UI requires VITE_LOCAL_WORKSPACE=1; Docker publishes only 127.0.0.1:8001. Tokens are memory-only,
   hashed sessions expire; server API is no-store and SW v3 bypasses workspace routes. No paid hosting.
 - Real API + two-profile browser test verifies offline conflict preservation. Not real user testing.
+
+## Local adviser learning workspace (#191, ADR 0097)
+- Existing local accounts receive explicit per-field view/edit invitations and must accept.
+  Every shared read/write/status action checks server permissions; revoke/downgrade is enforced.
+- Owners assign due-dated visits; planned/completed/cancelled states are manual. New adviser
+  findings append to owner snapshots and advance revision, triggering normal sync conflict handling.
+- Reviews store author/decision/note and immutable original source separately, without changing
+  original observations or model predictions. Role is self-reported, not professional verification.
+- Collaboration tables persist in local SQLite. Separate JSON report is available; normal app
+  backups do not restore grants/tasks/reviews. No external invitation or real field study.
+
+- fixtures/local-learning-fields.geojson supplies explicitly synthetic unmonitored rectangles for
+  trying local visits/sync/adviser access without real farm data, GPS or recruited participants.

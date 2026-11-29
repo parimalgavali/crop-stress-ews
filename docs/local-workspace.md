@@ -36,7 +36,11 @@ separate destructive reset. Keep explicit backup files before doing that.
 
 1. Open a regular browser profile. Create a local account (3–40 letters/digits/underscore/hyphen;
    password at least 12 characters). There is no email verification or password recovery.
-2. Create sample fields/visits or restore your own sample backup. Signing in sends no work.
+2. For sample data, choose Live → My fields → Import field boundaries and select
+   [fixtures/local-learning-fields.geojson](../fixtures/local-learning-fields.geojson). It contains
+   two explicitly synthetic, unmonitored rectangles, not real surveyed parcels. Preview/add them,
+   open a saved boundary and record a sample visit. A Live-data warning does not prevent local
+   import/records. You can instead restore your own sample backup. Signing in sends no work.
 3. Read the opt-in checkbox: enabling and pressing Sync now transfers the current backup,
    including private notes, attached photos and recorded coordinates, to your own computer.
    Snapshot limit is 5 MiB. Nothing is sent to an external hosting provider.
@@ -84,3 +88,41 @@ The browser check starts a real local API and two isolated browser clients, cove
 explicit restore, offline conflict handling and sign-out. Database tests cover different-owner
 isolation, stale writes, deletion, persisted sessions/state and authentication. Test accounts
 use random names/passwords and only synthetic records; they are not actual participant data.
+
+## Learn adviser access with a second local account
+
+1. In another browser profile, create a second local account to act as adviser. These are
+   self-chosen learning roles, not verified professional identities. No real person or email
+   service is involved.
+2. In the owner profile, sync your sample fields/visits, then refresh **Local adviser workspace**.
+   Select one synced field, enter the other local account name, choose View only or Add findings
+   and reviews, and acknowledge that the selected field's synced visit notes/photos/locations
+   become accessible. Press Invite local account yourself.
+3. In the adviser profile, refresh and accept the pending field access. Open the shared field.
+   Other owner fields are not returned. View-only access can read but cannot add findings/reviews
+   or change an assigned visit. Rights are checked on the server, not just by disabled controls.
+4. To grant editing instead, the owner re-invites with that access level; it becomes pending again
+   until the recipient accepts. The owner can then assign a visit with a date/instructions.
+   Both sides can refresh to see planned, completed or cancelled status.
+5. An editable adviser can add a new observation with a self-reported role and unknown cause/
+   severity by default. This appends a finding to the owner's server snapshot and advances its
+   revision. It never rewrites an earlier farmer observation. The owner's next sync detects the
+   changed version and requests a choice rather than silently discarding it.
+6. A review references an immutable copy/hash of the original observation and records the local
+   reviewer's account, decision and note separately. Original records retain their stored
+   review_status; independent decisions appear in Independent review records. This is not an
+   automatic diagnosis, training label, model update or evidence of real independent field work.
+7. The owner can revoke field access. Future adviser reads/writes/assignment updates are denied;
+   refresh removes the shared panel. Owner review history stays available. Previously displayed
+   or downloaded copies cannot be remotely erased.
+
+Access grants, assignments and review records live in the local server database, separately
+from ordinary app backups. **Download access and review records** exports a labelled JSON report
+for reading; it includes review evidence/private details but no tokens. It is not an app restore
+file. Preserve the SQLite database/volume separately if you need full collaboration restoration.
+No email invitations, notifications or external messages are sent by these actions.
+
+Deleting an owner account removes its server snapshot and owned access/tasks/reviews. Deleting
+an adviser account removes its access/tasks and authored review records; observations already
+appended to an owner's snapshot belong to that separate owner copy. Local/browser/exported
+copies stay until you clear them. For learning experiments, keep your own backups before reset.
