@@ -56,7 +56,7 @@ test('choose a field, see three traffic lights, hear it, step the season', async
 
   const select = page.getByLabel('Field', { exact: true })
   await expect(select.locator('option')).toHaveCount(3)
-  await expect(select.locator('option').nth(1)).toContainText('High risk') // worst first
+  await expect(select.locator('option').nth(1)).toContainText('Field f1') // stable replay order
   await select.selectOption('f2')
 
   await expect(page.getByTestId('horizon-7')).toContainText('Low risk')
@@ -464,3 +464,28 @@ for (const lang of ['EN', 'DE']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true)
   })
 }
+
+test('replay date changes keep field identity and order when risk rankings reverse', async ({ page }) => {
+  await page.route('**/api/fields?*', (route) => {
+    const later = new URL(route.request().url()).searchParams.get('date') === DATES[1];
+    return route.fulfill({ json: { ...fields, features: fields.features.map((f) => ({ ...f, properties: { ...f.properties, level: (f.properties.field_id === 'f1') === later ? 'red' : 'green' } })) } });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByRole('button', { name: '2024', exact: true }).click();
+  const select = page.getByLabel('Field', { exact: true });
+  await expect(select.locator('option')).toHaveCount(3);
+  await select.selectOption('f2');
+  const ids = await select.locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+  await expect(select.locator('option:checked')).toContainText('Field f2');
+  await page.getByRole('button', { name: 'Next date', exact: true }).click();
+  await expect(page.getByTestId('current-date')).toHaveText('10 May');
+  await expect(select.locator('option[value="f1"]')).toContainText('High risk');
+  await expect(select).toHaveValue('f2');
+  await expect(select.locator('option:checked')).toContainText('Field f2');
+  expect(await select.locator('option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value))).toEqual(ids);
+  await expect(page.getByTestId('horizon-21')).toContainText('High risk');
+  await page.getByRole('button', { name: 'Previous date', exact: true }).click();
+  await expect(page.getByTestId('horizon-21')).toContainText('Low risk');
+  await expect(select).toHaveValue('f2');
+});

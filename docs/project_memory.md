@@ -418,3 +418,9 @@ How it works:
   positions project onto the actual grid, with accuracy ellipse. Legacy grids explicitly cannot
   place a marker until a new extraction. No route, field access or damage diagnosis is inferred.
 - Integrate completed #181/#182 branches because their merges did not reach main.
+
+## Stable replay field navigation (ADR 0088)
+- Selector labels use permanent field_id, never current risk rank. Replay order is field_id;
+  Live retains worst-first order. Date changes retain selected identity and update warnings.
+- Map focuses only when selected identity changes, preserving pan/zoom during replay. Stale
+  field-list requests are ignored. Regression tests cover reversed risks and camera fitting.

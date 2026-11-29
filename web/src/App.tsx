@@ -119,10 +119,12 @@ export default function App() {
   }, [year]);
 
   useEffect(() => {
+    let active = true;
     if (date)
       fetchFields(year, date)
-        .then(setFields)
-        .catch(() => setError(true));
+        .then((value) => { if (active) setFields(value); })
+        .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
   }, [year, date]);
 
   useEffect(() => {
@@ -167,11 +169,11 @@ export default function App() {
     () =>
       [...(shown?.features ?? [])].sort(
         (a, b) =>
-          RANK[b.properties.level ?? "green"] -
-            RANK[a.properties.level ?? "green"] ||
+          (isLive ? RANK[b.properties.level ?? "green"] -
+            RANK[a.properties.level ?? "green"] : 0) ||
           a.properties.field_id.localeCompare(b.properties.field_id),
       ),
-    [shown],
+    [shown, isLive],
   );
 
   return (
@@ -317,9 +319,9 @@ export default function App() {
               onChange={(e) => setSelected(e.target.value || null)}
             >
               <option value="">{s.chooseField}</option>
-              {options.map((f, i) => (
+              {options.map((f) => (
                 <option key={f.properties.field_id} value={f.properties.field_id}>
-                  {`${s.field} ${i + 1} · ${f.properties.district} · ${f.properties.area_ha.toFixed(1)} ha${
+                  {`${s.field} ${f.properties.field_id} · ${f.properties.district} · ${f.properties.area_ha.toFixed(1)} ha${
                     f.properties.level ? ` · ${s.level[f.properties.level]}` : ""
                   }`}
                 </option>
