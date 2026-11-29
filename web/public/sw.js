@@ -1,6 +1,6 @@
 // Offline support (ADR 0024): app shell cached, data network-first with the last copy as fallback.
 // Only same-origin GETs are handled; map tiles, satellite and ntfy requests go to the network.
-const CACHE = "cropews-v2";
+const CACHE = "cropews-v3";
 const SHELL = ["./", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -41,6 +41,7 @@ async function cacheFirst(req) {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
+  if (url.pathname.startsWith("/workspace/") || url.pathname.startsWith(new URL("workspace/", self.registration.scope).pathname)) return;
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
   if (req.mode === "navigate") e.respondWith(networkFirst(req, new URL("./", self.registration.scope).href));
   else if (url.pathname.includes("/assets/")) e.respondWith(cacheFirst(req));

@@ -1,3 +1,8 @@
+> Scope update, 2026-11-29: the owner clarified this is a personal learning project and chose
+> to run the workspace locally from the repository. ADR 0096 records GO for that loopback-only
+> learning implementation. The hosted-production plan below is retained as future reference;
+> its NO-GO still applies to an internet-facing service, not to the local workspace.
+
 # Optional device sync — #189
 
 Decision date: 2026-11-29. **NO-GO for implementing/enabling shared storage today.** There is

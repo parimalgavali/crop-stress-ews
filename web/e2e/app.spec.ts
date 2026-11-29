@@ -53,6 +53,7 @@ test('choose a field, see three traffic lights, hear it, step the season', async
   await page.goto('/')
   await page.getByRole('group', { name: /Language|Sprache/ }).getByRole('button', { name: 'EN' }).click()
   await expect(page.locator('.map canvas')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Local learning workspace', exact: true })).toHaveCount(0)
 
   const select = page.getByLabel('Field', { exact: true })
   await expect(select.locator('option')).toHaveCount(3)
