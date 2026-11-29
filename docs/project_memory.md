@@ -1,3 +1,10 @@
+### Current scope: personal learning (ADR 0098)
+- The owner is the intended user. Real participant studies (#188) and partner field trials
+  (#192) are removed from the active roadmap and closed as not planned. Earlier preparation
+  records below are historical; no recruitment, observations or validation took place.
+- Historical Play season requires a field present in the current collection, with a bilingual
+  selection hint. Changing/clearing the field or changing mode/year stops playback.
+
 ### Regional-warning research plan (ADR 0077)
 - docs/regional_warning_experiment.md (#172) requires independent dated outcomes and a future
   season check. No new regional score or change to the served model has been implemented.
