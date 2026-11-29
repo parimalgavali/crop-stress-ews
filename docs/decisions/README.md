@@ -75,3 +75,4 @@ evaluation. Amend the status of superseded records instead of deleting them.
 | [0091](0091-boundary-import.md) | Previewed contract-based local boundary import | Accepted |
 | [0092](0092-local-field-groups.md) | Local field groups with backward-compatible atomic backup/restore | Accepted |
 | [0093](0093-usability-session-preparation.md) | Real usability session kit; execution requires participants | Preparation |
+| [0094](0094-optional-sync-plan.md) | Optional sync/privacy/hosting plan and current NO-GO | Plan accepted |
