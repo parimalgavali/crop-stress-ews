@@ -456,3 +456,7 @@ How it works:
   Same-name/id merges union membership and retain local names. Snapshot has fourth work key;
   old three-key snapshots remain readable. Replacement/count previews mention groups.
 - Removing a group retains fields and visits; grouping never grants other people access.
+
+## Usability sessions (#188, ADR 0093)
+- docs/research/usability-session-kit.md prepares EN/DE consent/tasks/results/follow-up workflow.
+  No outreach, participants, sessions or findings occurred. Real execution remains open.
