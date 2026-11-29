@@ -460,3 +460,11 @@ How it works:
 ## Usability sessions (#188, ADR 0093)
 - docs/research/usability-session-kit.md prepares EN/DE consent/tasks/results/follow-up workflow.
   No outreach, participants, sessions or findings occurred. Real execution remains open.
+
+## Optional sync decision (#189, ADR 0094)
+- docs/optional-sync-plan.md defines opt-in data transfer, owner permissions, account-bound queue,
+  revision conflicts, retention/export/deletion, separate adviser reviews and operating costs.
+- Future managed Supabase/Frankfurt architecture is a plan, not a provisioned service. Prices and
+  region/RLS assumptions checked against official sources 2026-11-29.
+- Current NO-GO: missing supported project/operator/budget and real isolation/backup evidence.
+  #190/#191 remain open; no sync UI/mock, upload, credentials or automatic invitations added.
