@@ -351,7 +351,7 @@ test('saved Live fields keep their names after reload and reopen the original fi
   await expect(page.getByRole('button', { name: 'Restore this backup' })).toBeVisible()
   await page.getByLabel('Replace existing work', { exact: true }).check()
   await expect(page.getByRole('button', { name: 'Restore this backup' })).toBeDisabled()
-  await page.getByLabel('I understand this replaces my saved fields, checks and visit records.').check()
+  await page.getByLabel('I understand this replaces my saved fields, groups, checks and visit records.').check()
   await page.getByRole('button', { name: 'Restore this backup' }).click()
   await expect(mine.getByRole('button', { name: 'Behind the barn', exact: true })).toBeVisible()
   await page.reload()
@@ -537,4 +537,24 @@ test('boundary file preview requires approval and imported fields never become m
   await page.reload(); await page.getByRole('button', { name: 'EN', exact: true }).click();
   await mine.getByRole('button', { name: 'Remove: North farm', exact: true }).click();
   await expect(mine.getByRole('button', { name: 'North farm', exact: true })).toHaveCount(0);
+});
+
+test('local groups create, rename, filter and remove without deleting saved fields', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cropews.saved-fields.v1', JSON.stringify([{ field_id: 'a', name: 'North plot', district: 'Soest' }, { field_id: 'b', name: 'South plot', district: 'Soest' }])));
+  await page.route('**/live/latest.json', (r) => r.fulfill({ json: { as_of: '2026-11-29', attribution: 'test', fields: { type: 'FeatureCollection', features: [] }, conditions: {} } }));
+  await page.goto('/?field=unknown'); await page.getByRole('button', { name: 'EN', exact: true }).click();
+  const groups = page.getByRole('region', { name: 'Field groups', exact: true });
+  await groups.locator('summary').filter({ hasText: /^Field groups$/ }).click();
+  await groups.getByLabel('New group name').fill('North farm'); await groups.getByRole('button', { name: 'Create group', exact: true }).click();
+  await groups.locator('summary').filter({ hasText: /^North farm$/ }).click();
+  await groups.getByRole('checkbox', { name: 'North plot', exact: true }).check();
+  await groups.getByLabel('Filter My fields by group').selectOption({ label: 'North farm' });
+  const mine = page.getByRole('region', { name: 'My fields', exact: true });
+  await expect(mine.getByRole('button', { name: 'North plot', exact: true })).toBeVisible();
+  await expect(mine.getByRole('button', { name: 'South plot', exact: true })).toHaveCount(0);
+  await groups.getByLabel('Rename group: North farm').fill('Home farm');
+  await groups.getByRole('button', { name: 'Rename group', exact: true }).click();
+  await expect(groups.getByLabel('Filter My fields by group').locator('option:checked')).toHaveText('Home farm');
+  await groups.getByRole('button', { name: 'Remove group: Home farm', exact: true }).click();
+  await expect(mine.getByRole('button', { name: 'South plot', exact: true })).toBeVisible();
 });

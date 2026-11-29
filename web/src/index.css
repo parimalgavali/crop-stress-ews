@@ -239,3 +239,6 @@ summary { min-height: 48px; padding-block: 0.5rem; }
 
 .report-option { display: flex; align-items: center; min-height: 48px; gap: 0.5rem; }
 .report-preview { display: block; width: 100%; min-height: 450px; border: 1px solid #bccbc5; margin-block: 1rem; background: white; }
+
+.my-fields select { display: block; min-height: 48px; width: 100%; margin-block: 0.4rem; }
+.my-fields fieldset { min-width: 0; }
