@@ -1,3 +1,4 @@
+import { FieldGroups } from "./FieldGroups";
 import { ImportFields } from "./ImportFields";
 import { Boundary } from "./Boundary";
 import { IMPORT_TEXT } from "../importFields";
@@ -12,6 +13,7 @@ export function MyFields({ live, selected, onSelect, lang, store = browserStore(
   live: LiveSeason | null; selected: string | null; onSelect: (id: string) => void; lang: Lang; store?: LocalStore | null
 }) {
   const t = SAVED_STRINGS[lang]
+  const [visibleIds, setVisibleIds] = useState<string[] | null>(null)
   const [fields, setFields] = useState(() => loadSavedFields(store))
   const [status, setStatus] = useState<'saved' | 'removed' | 'error' | null>(null)
   const current = live?.fields.features.find((f) => f.properties.field_id === selected)
@@ -23,7 +25,8 @@ export function MyFields({ live, selected, onSelect, lang, store = browserStore(
     <h2>{t.title}</h2>
     <p className="hint">{t.privacy}</p>
     {!fields.length && <p>{t.empty}</p>}
-    <ul>{fields.map((f) => {
+    <FieldGroups fields={fields} store={store} lang={lang} onFilter={setVisibleIds} />
+    <ul>{fields.filter((f) => visibleIds === null || visibleIds.includes(f.field_id)).map((f) => {
       const available = f.source !== "imported" && live?.fields.features.some((x) => x.properties.field_id === f.field_id)
       const level = available ? worstLevel(live?.risk?.[f.field_id]) : null
       const label = !live ? t.loading : !available ? t.unavailable : level ? STRINGS[lang].level[level] : t.noForecast

@@ -1,3 +1,4 @@
+import { validGroups, type FieldGroup } from "./fieldGroups"
 import { validBoundary } from "./importFields"
 import { validPhoto } from "./visitAttachments"
 import type { Backup } from './backup'
@@ -19,6 +20,7 @@ export function parseBackup(text: string): Backup {
   if (new TextEncoder().encode(text).length > MAX_BACKUP_BYTES) throw Error('Backup too large')
   const b: unknown = JSON.parse(text)
   if (!obj(b) || b.schema_version !== 1 || !timestamp(b.exported_at) || !Array.isArray(b.saved_fields) || !obj(b.checks) || !Array.isArray(b.observations) || !Array.isArray(b.excluded) || !b.excluded.every((v) => str(v))) throw Error('Unsupported backup')
+  if (b.groups !== undefined && !validGroups(b.groups)) throw Error('Invalid groups')
   const ids = new Set<string>()
   for (const f of b.saved_fields) {
     if (!obj(f) || !id(f.field_id) || !str(f.name, 80) || !str(f.district, 200) || ids.has(f.field_id as string)) throw Error('Invalid field')
@@ -44,12 +46,20 @@ export function restoreBackup(raw: LocalStore | null, incoming: Backup, mode: 'm
     next.saved_fields = [...next.saved_fields.filter((f) => !current.saved_fields.some((c) => (c as Record<string, unknown>).field_id === (f as Record<string, unknown>).field_id)), ...current.saved_fields]
     next.checks = Object.fromEntries([...new Set([...Object.keys(current.checks), ...Object.keys(next.checks)])].map((fid) => [fid, unique([...(Object.prototype.hasOwnProperty.call(current.checks, fid) ? current.checks[fid] as unknown[] : []), ...(Object.prototype.hasOwnProperty.call(next.checks, fid) ? next.checks[fid] as unknown[] : [])]).sort((a, b) => String((a as Record<string, unknown>).date).localeCompare(String((b as Record<string, unknown>).date)))]))
     next.observations = unique([...current.observations, ...next.observations])
+    const merged = [...(current.groups ?? [])] as FieldGroup[]
+    for (const incoming of (next.groups ?? []) as FieldGroup[]) {
+      const present = merged.find((g) => g.id === incoming.id || g.name.toLowerCase() === incoming.name.toLowerCase())
+      if (present) present.field_ids = [...new Set([...present.field_ids, ...incoming.field_ids])]
+      else merged.push(incoming)
+    }
+    if (!validGroups(merged)) throw Error('Merged group limit')
+    next.groups = merged
   }
-  const payload = [next.saved_fields, next.checks, next.observations]
+  const payload = [next.saved_fields, next.checks, next.observations, next.groups ?? []]
   // All data changes together or not at all. Old keys are retained for recovery.
   store.setItem(SNAPSHOT_KEY, JSON.stringify(Object.fromEntries(WORK_KEYS.map((key, i) => [key, JSON.stringify(payload[i])]))))
   return next
 }
 export function backupCounts(b: Backup) {
-  return { fields: b.saved_fields.length, checks: Object.values(b.checks).reduce<number>((n, a) => n + (a as unknown[]).length, 0), visits: b.observations.length }
+  return { groups: (b.groups ?? []).length, fields: b.saved_fields.length, checks: Object.values(b.checks).reduce<number>((n, a) => n + (a as unknown[]).length, 0), visits: b.observations.length }
 }

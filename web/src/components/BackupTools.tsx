@@ -31,7 +31,7 @@ export function BackupTools({ lang, store = browserStore(), download = downloadB
       } catch { if (request === fileRead.current) setStatus('invalid') }
     }} /></label>
     {preview && <div>
-      <p>{preview.exported_at} · {t.preview(backupCounts(preview).fields, backupCounts(preview).checks, backupCounts(preview).visits)}</p>
+      <p>{preview.exported_at} · {t.preview(backupCounts(preview).fields, backupCounts(preview).checks, backupCounts(preview).visits, backupCounts(preview).groups)}</p>
       <p>{t.rule}</p>
       <label><input type="radio" name="restore-mode" checked={mode === 'merge'} onChange={() => { setMode('merge'); setConfirmed(false) }} />{t.merge}</label>
       <label><input type="radio" name="restore-mode" checked={mode === 'replace'} onChange={() => setMode('replace')} />{t.replace}</label>
@@ -40,7 +40,7 @@ export function BackupTools({ lang, store = browserStore(), download = downloadB
         try {
           const restored = restoreBackup(store, preview, mode)
           const counts = backupCounts(restored)
-          setPreview(null); setStatus('restored'); setResult(t.preview(counts.fields, counts.checks, counts.visits)); onRestored?.()
+          setPreview(null); setStatus('restored'); setResult(t.preview(counts.fields, counts.checks, counts.visits, counts.groups)); onRestored?.()
         } catch { setStatus('restoreError') }
       }}>{t.restore}</button>
     </div>}

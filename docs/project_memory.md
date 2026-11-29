@@ -448,3 +448,11 @@ How it works:
 - Imported saved fields retain source/boundary/crop/imported_id; namespaced field_id prevents
   collisions with monitored forecasts. My fields shows unmonitored outlines and visit logs.
 - Existing backup/restore includes and validates imported boundaries; no new storage key/upload.
+
+## Local groups (#187, ADR 0092)
+- cropews.groups.v1 stores id/name/member field_ids; group filter applies only to My fields.
+  Create/rename/remove/membership writes are local, bounded and errors preserve existing data.
+- groups optional in schema-1 backups; old backups restore empty/merge preserves current groups.
+  Same-name/id merges union membership and retain local names. Snapshot has fourth work key;
+  old three-key snapshots remain readable. Replacement/count previews mention groups.
+- Removing a group retains fields and visits; grouping never grants other people access.
