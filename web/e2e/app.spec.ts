@@ -559,3 +559,34 @@ test('local groups create, rename, filter and remove without deleting saved fiel
   await groups.getByRole('button', { name: 'Remove group: Home farm', exact: true }).click();
   await expect(mine.getByRole('button', { name: 'South plot', exact: true })).toBeVisible();
 });
+
+for (const lang of ['EN','DE'] as const) {
+  test(`${lang}: season playback needs a field and stops when the selection changes`, async ({ page }) => {
+    await page.clock.install();
+    await page.goto('/');
+    await page.getByRole('button', { name: lang, exact: true }).click();
+    const play = page.getByRole('button', { name: lang === 'EN' ? 'Play season' : 'Saison abspielen', exact: true });
+    const field = page.getByLabel(lang === 'EN' ? 'Field' : 'Feld', { exact: true });
+    await expect(field.locator('option')).toHaveCount(3);
+    await expect(play).toBeDisabled();
+    await expect(page.getByText(lang === 'EN' ? 'Choose a field to play the season.' : 'Wählen Sie ein Feld, um die Saison abzuspielen.', { exact: true })).toBeVisible();
+    const date = await page.getByTestId('current-date').textContent();
+    await page.clock.fastForward(2400);
+    await expect(page.getByTestId('current-date')).toHaveText(date!);
+    await field.selectOption('f2'); await expect(play).toBeEnabled();
+    await play.click();
+    await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
+    await page.clock.fastForward(1200);
+    await expect(page.getByTestId('current-date')).toHaveText(lang === 'EN' ? '10 May' : '10. Mai');
+    await expect(field).toHaveValue('f2');
+    await page.getByRole('slider').fill('0');
+    await play.click();
+    await field.selectOption('f1');
+    await expect(play).toBeVisible();
+    await page.clock.fastForward(2400);
+    await expect(page.getByTestId('current-date')).toHaveText(date!);
+    await field.selectOption(''); await expect(play).toBeDisabled();
+    await page.clock.fastForward(2400);
+    await expect(page.getByTestId('current-date')).toHaveText(date!);
+  });
+}

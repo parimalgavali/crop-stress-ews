@@ -100,6 +100,7 @@ export default function App() {
     : risk?.field_id === selected && risk.date === date && risk.year === year ? risk : undefined;
   const selectedProps = shown?.features.find((f) => f.properties.field_id === selected)?.properties;
   const conditionReadout = isLive && liveReadout?.id === selected && liveReadout.lang === lang ? liveReadout.text : '';
+  const replayFieldSelected = !isLive && Boolean(selectedProps);
   const readout = selectedProps ? [
     `${s.field} ${selectedProps.field_id}, ${selectedProps.district}.`,
     selectedRisk ? speechText(selectedRisk, lang) : `${s.missingRiskNote} ${s.inspect}`,
@@ -152,8 +153,14 @@ export default function App() {
     setUrlField(isLive ? selected : null);
   }, [selected, isLive]);
 
+  useEffect(() => { setPlaying(false); }, [selected, year, isLive]);
+
   useEffect(() => {
     if (!playing) return;
+    if (!replayFieldSelected || dates.length === 0) {
+      setPlaying(false);
+      return;
+    }
     const t = setInterval(() => {
       setDateIdx((i) => {
         if (i + 1 >= dates.length) {
@@ -164,7 +171,7 @@ export default function App() {
       });
     }, 1200);
     return () => clearInterval(t);
-  }, [playing, dates.length]);
+  }, [playing, dates.length, selected, isLive, replayFieldSelected]);
 
   const options = useMemo(
     () =>
@@ -471,15 +478,18 @@ export default function App() {
           <button
             type="button"
             className="big-button"
+            aria-describedby={!replayFieldSelected ? "replay-field-hint" : undefined}
             onClick={() => {
+              if (!replayFieldSelected || dates.length === 0) return;
               if (!playing && dateIdx + 1 >= dates.length) setDateIdx(0);
               setPlaying(!playing);
             }}
-            disabled={dates.length === 0}
+            disabled={!replayFieldSelected || dates.length === 0}
           >
             <span aria-hidden="true">{playing ? "❚❚" : "▶"}</span>{" "}
             {playing ? s.pause : s.play}
           </button>
+          {!replayFieldSelected && <p id="replay-field-hint" className="hint" role="status">{s.chooseToPlay}</p>}
           <div className="date-nav" role="group" aria-label={lang === 'de' ? 'Datum wechseln' : 'Change date'}>
             <button type="button" disabled={dateIdx <= 0 || !dates.length} onClick={() => { setPlaying(false); setDateIdx((i) => Math.max(0, i - 1)); }}>
               {lang === 'de' ? 'Vorheriges Datum' : 'Previous date'}
