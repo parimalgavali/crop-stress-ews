@@ -148,9 +148,10 @@
 
 ## Purpose
 
-Portfolio project for applied-AI / AgriTech roles in Germany (target employers include xarvio/BASF
-Digital Farming, Bayer Crop Science, CLAAS and the Agrotech Valley cluster). Not a thesis and not
-a production product for farmers.
+Personal learning project, clarified by the owner on 2026-11-29. The owner has no recruited
+users or trial partners. Prior portfolio context is historical; real participant/field trials
+are deferred, not completed. Local workspace experiments are in scope; no paid/public hosting
+is required. This is not a production product for farmers.
 
 ## Current decisions
 
@@ -476,3 +477,12 @@ How it works:
 - docs/research/field-trial-execution-kit.md operationalises #171 with unmet prerequisites,
   current visit/export steps, study-sheet requirements and a blank results table.
 - No partners, consent, real visits or measured results. #192 remains open; no automatic outreach.
+
+## Owner scope clarification and local sync (#190, ADR 0096)
+- Owner chose local-in-repo learning and has no real users/partners. #188/#192 are deferred/out of
+  current scope, not completed experiments. Hosted-production NO-GO remains; local implementation GO.
+- Local FastAPI/SQLite workspace supports explicitly created accounts, owner-isolated revisioned
+  backup snapshots, visible conflicts, exports/sign-out/deletion and account-free local app use.
+- UI requires VITE_LOCAL_WORKSPACE=1; Docker publishes only 127.0.0.1:8001. Tokens are memory-only,
+  hashed sessions expire; server API is no-store and SW v3 bypasses workspace routes. No paid hosting.
+- Real API + two-profile browser test verifies offline conflict preservation. Not real user testing.

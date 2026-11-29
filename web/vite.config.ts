@@ -8,6 +8,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
+      '/workspace': { target: 'http://127.0.0.1:8001' },
       '/api': {
         target: process.env.API_URL ?? 'http://localhost:8000',
         rewrite: (path) => path.replace(/^\/api/, ''),

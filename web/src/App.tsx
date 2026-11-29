@@ -1,3 +1,4 @@
+import { WorkspaceSync } from "./components/WorkspaceSync";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   fetchDates,
@@ -432,6 +433,7 @@ export default function App() {
           {isLive && <MyFields key={localRevision} live={live} selected={selected} onSelect={setSelected} lang={lang} />}
           {isLive && <BackupTools lang={lang} onRestored={() => setLocalRevision((n) => n + 1)} />}
           <OfflineVisits key={`packs-${localRevision}`} live={isLive ? live : null} lang={lang} />
+          {import.meta.env.VITE_LOCAL_WORKSPACE === "1" && <WorkspaceSync lang={lang} onRestored={() => setLocalRevision((n) => n + 1)} />}
         </aside>
       </main>
 
