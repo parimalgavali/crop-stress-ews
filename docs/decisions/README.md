@@ -74,3 +74,4 @@ evaluation. Amend the status of superseded records instead of deleting them.
 | [0090](0090-selected-field-report.md) | Previewed adviser report with explicit private-data choices | Accepted |
 | [0091](0091-boundary-import.md) | Previewed contract-based local boundary import | Accepted |
 | [0092](0092-local-field-groups.md) | Local field groups with backward-compatible atomic backup/restore | Accepted |
+| [0093](0093-usability-session-preparation.md) | Real usability session kit; execution requires participants | Preparation |
