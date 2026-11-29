@@ -13,7 +13,7 @@ it('backs up all local work including notes and preserves original ids', () => {
   localStorage.setItem(OBS_STORAGE_KEY, JSON.stringify(observations))
   const backup = createBackup(localStorage, new Date('2027-04-06T00:00:00Z'))
   expect(backup).toMatchObject({ schema_version: 1, saved_fields: fields, checks, observations })
-  expect(backup.excluded.join(' ')).toContain('Photo files')
+  expect(backup.excluded.join(' ')).toContain('Original photo files')
   expect(backup.exported_at).toBe('2027-04-06T00:00:00.000Z')
 })
 it('never silently exports an empty backup when storage cannot be read', () => {

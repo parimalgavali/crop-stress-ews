@@ -150,7 +150,17 @@ test('live mode shows current conditions in plain words', async ({ page }) => {
   await expect(page.getByTestId('live-lines')).not.toBeVisible()
   await page.getByRole('button', { name: 'Record what you saw' }).click()
   await page.getByLabel('What did you see?').selectOption('standing_water')
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 4; return c.toDataURL('image/png').split(',')[1] })
+  const photo = { name: 'water.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
+  await page.getByLabel('Photo (optional)', { exact: true }).setInputFiles(photo)
+  await expect(page.getByRole('img', { name: 'Visit photo preview' })).toBeVisible()
+  await page.getByRole('button', { name: 'Remove photo', exact: true }).click()
+  await expect(page.getByRole('img', { name: 'Visit photo preview' })).toHaveCount(0)
+  await page.getByLabel('Photo (optional)', { exact: true }).setInputFiles(photo)
+  await expect(page.getByRole('img', { name: 'Visit photo preview' })).toBeVisible()
   await page.getByRole('button', { name: 'Save record' }).click()
+  await expect(page.getByRole('img', { name: 'Photo saved with this visit' })).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+
   await expect(page.getByRole('status').filter({ hasText: 'Saved: visit on' })).toBeVisible()
   const downloadedCsv = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export all visits (CSV)' }).click()

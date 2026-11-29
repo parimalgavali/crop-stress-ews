@@ -1,3 +1,4 @@
+import type { Attachments } from "./visitAttachments";
 /** Structured scouting observation records (spec 8.3), kept only in this browser —
  * same privacy model as fieldChecks (ADR 0032): nothing is sent anywhere.
  * A record captures what a person saw on a visit; it is never auto-derived from
@@ -36,7 +37,7 @@ export type Cause = (typeof CAUSES)[number];
 export const OBSERVER_TYPES = ["farmer", "agronomist", "developer", "other"] as const;
 export type ObserverType = (typeof OBSERVER_TYPES)[number];
 
-export interface Observation {
+export interface Observation extends Attachments {
   schema_version: typeof OBS_SCHEMA_VERSION;
   field_id: string;
   /** ISO timestamp the visit happened (user-supplied), not the save time. */
@@ -62,8 +63,12 @@ export function loadObservations(store: Store): Observation[] {
 }
 
 export function addObservation(store: Store, obs: Observation): Observation[] {
-  const all = [...loadObservations(store), obs];
-  store.setItem(OBS_STORAGE_KEY, JSON.stringify(all));
+  const current: unknown = JSON.parse(store.getItem(OBS_STORAGE_KEY) ?? "[]");
+  if (!Array.isArray(current)) throw Error("Unreadable visits");
+  const all = [...current, obs];
+  const text = JSON.stringify(all);
+  if (new TextEncoder().encode(text).length > 3 * 1024 * 1024) throw Error("Visit storage limit");
+  store.setItem(OBS_STORAGE_KEY, text);
   return all;
 }
 

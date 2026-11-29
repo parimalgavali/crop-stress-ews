@@ -7,7 +7,7 @@ it('downloads only when asked and describes privacy and exclusions', async () =>
   const download = vi.fn()
   render(<BackupTools lang="en" store={localStorage} download={download} />)
   expect(download).not.toHaveBeenCalled()
-  expect(screen.getByText(/Photo files/)).toBeInTheDocument()
+  expect(screen.getByText(/Attached visit photos and coordinates are included/)).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Download my backup' }))
   expect(download).toHaveBeenCalledOnce()
   expect(screen.getByRole('status')).toHaveTextContent('download started')
