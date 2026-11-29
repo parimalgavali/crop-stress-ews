@@ -433,3 +433,11 @@ How it works:
 - Embedded photo bytes and coordinates now round-trip through JSON and backup/restore, superseding
   earlier photo exclusion policy. Original/referenced external files remain excluded. CSV omits
   attachments. Backup generation enforces the same 5 MiB limit as restore.
+
+## Selected adviser report (#185, ADR 0090)
+- FieldReport opens in selected Live field's More section. Default no visits/private details;
+  choose observations and separately opt into notes/photo bytes/precise coordinates.
+- Sandboxed preview and download/native share use identical escaped standalone HTML. No scripts,
+  remote resources or automatic sharing. Native share unsupported/error -> explicit download.
+- Public summary deliberately excludes private field-check/read-aloud notes. Ordinary field
+  links do not include local records. Existing print and links remain available.

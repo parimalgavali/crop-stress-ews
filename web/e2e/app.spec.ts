@@ -499,3 +499,25 @@ test('replay date changes keep field identity and order when risk rankings rever
   await expect(page.getByTestId('horizon-21')).toContainText('Low risk');
   await expect(select).toHaveValue('f2');
 });
+
+test('adviser report previews selected visits and only downloads opted-in private details', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cropews.observations.v1', JSON.stringify([{ schema_version: 1, field_id: 'f2', observed_at: '2026-11-29', observer_type: 'farmer', symptom: 'standing_water', severity: null, suspected_cause: 'unknown', review_status: 'unreviewed', note: 'PRIVATE GATE CODE', location: { latitude: 51.123456, longitude: 8.987654, accuracy_m: 4, recorded_at: '2026-11-29T01:00:00Z' } }])));
+  await page.route('**/live/latest.json', (route) => route.fulfill({ json: { as_of: '2026-11-28', attribution: 'test', fields: { ...fields, features: fields.features.map((f) => ({ ...f, properties: { ...f.properties, declared_crop: 'wheat' } })) }, conditions: { f2: {} } } }));
+  await page.goto('/?field=f2');
+  await page.getByRole('button', { name: 'EN', exact: true }).click();
+  await page.getByText('More things you can do', { exact: true }).click();
+  await page.getByRole('button', { name: 'Prepare adviser report' }).click();
+  const report = page.getByRole('region', { name: 'Field visit report', exact: true });
+  await report.getByRole('checkbox', { name: /2026-11-29/ }).check();
+  const preview = page.frameLocator('iframe[title="Report preview"]');
+  await expect(preview.locator('body')).toContainText('standing water');
+  await expect(preview.locator('body')).not.toContainText('PRIVATE GATE CODE');
+  await report.getByRole('checkbox', { name: 'Include private notes' }).check();
+  await expect(preview.locator('body')).toContainText('PRIVATE GATE CODE');
+  await report.getByRole('checkbox', { name: 'Include private notes' }).uncheck();
+  const downloaded = page.waitForEvent('download');
+  await report.getByRole('button', { name: 'Download report (HTML)' }).click();
+  const file = await downloaded; const html = await readFile((await file.path())!, 'utf8');
+  expect(html).toContain('standing water'); expect(html).toContain('2026-11-28');
+  expect(html).not.toContain('PRIVATE GATE CODE'); expect(html).not.toContain('51.123456');
+});
