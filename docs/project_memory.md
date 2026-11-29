@@ -471,3 +471,8 @@ How it works:
 
 - Sync implementation GO (supported staging + operator/budget/design) is separate from release
   GO (real isolation/conflict/backup evidence produced by implementation). Neither exists today.
+
+## Field-trial execution preparation (#192, ADR 0095)
+- docs/research/field-trial-execution-kit.md operationalises #171 with unmet prerequisites,
+  current visit/export steps, study-sheet requirements and a blank results table.
+- No partners, consent, real visits or measured results. #192 remains open; no automatic outreach.
