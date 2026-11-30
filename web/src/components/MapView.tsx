@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { FieldCollection } from "../api";
@@ -62,6 +62,7 @@ export function MapView({
 }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
+  const [ready, setReady] = useState(false);
   const fitted = useRef(false);
   const focusedField = useRef<string | null>(null);
   const onSelectRef = useRef(onSelect);
@@ -133,7 +134,7 @@ export function MapView({
         () => (m.getCanvas().style.cursor = ""),
       );
       map.current = m;
-      m.fire("fields-ready");
+      setReady(true);
     });
     return () => {
       m.remove();
@@ -153,15 +154,8 @@ export function MapView({
         fitted.current = true;
       }
     };
-    if (map.current) update();
-    else {
-      const t = setInterval(
-        () => map.current && (update(), clearInterval(t)),
-        200,
-      );
-      return () => clearInterval(t);
-    }
-  }, [fields]);
+    if (ready) update();
+  }, [fields, ready]);
 
   useEffect(() => {
     if (!selected) { focusedField.current = null; return; }
@@ -171,7 +165,7 @@ export function MapView({
       map.current.fitBounds(bounds([f]), { padding: 80, maxZoom: 14 });
       focusedField.current = selected;
     }
-  }, [selected, fields]);
+  }, [selected, fields, ready]);
 
   useEffect(() => {
     map.current?.setPaintProperty("fields-line", "line-width", [
@@ -180,7 +174,7 @@ export function MapView({
       4,
       1,
     ]);
-  }, [selected]);
+  }, [selected, ready]);
 
   useEffect(() => {
     const src = map.current?.getSource("draft") as
@@ -200,7 +194,7 @@ export function MapView({
       });
     src.setData({ type: "FeatureCollection", features });
     map.current!.getCanvas().style.cursor = onMapClick ? "crosshair" : "";
-  }, [draft, onMapClick]);
+  }, [draft, onMapClick, ready]);
 
   return (
     <div

@@ -81,18 +81,19 @@ def queue_capture(
     rng = np.random.default_rng(seed)
     pos = targets[targets["in_event"]].set_index(["field_id", "date"]).index
     by_date = {d: g["field_id"].tolist() for d, g in targets.groupby("date") if len(g)}
-    prev = scores.sort_values("date").groupby("field_id")["risk"].shift(1)
-    prev.index = pd.MultiIndex.from_frame(scores[["field_id", "date"]])
+    ordered = scores.sort_values(["date", "field_id"])
+    prev = ordered.groupby("field_id")["risk"].shift(1)
+    prev.index = pd.MultiIndex.from_frame(ordered[["field_id", "date"]])
     cap: dict[str, list[float]] = {"model": [], "persistence": [], "random": []}
     for d, fids in by_date.items():
         n_pos = sum((f, d) in pos for f in fids)
         if n_pos == 0:
             continue
         s = scores[scores["date"] == d].set_index("field_id")["risk"]
-        model_top = set(s.sort_values(ascending=False).head(k).index)
+        model_top = set(s.sort_index().sort_values(ascending=False, kind="stable").head(k).index)
         p = prev.xs(d, level="date").dropna()
-        persist_top = set(p.sort_values(ascending=False).head(k).index)
-        pool = list(s.index)
+        persist_top = set(p.sort_index().sort_values(ascending=False, kind="stable").head(k).index)
+        pool = sorted(s.index)
         rand = np.mean(
             [
                 sum((f, d) in pos for f in rng.choice(pool, size=min(k, len(pool)), replace=False))

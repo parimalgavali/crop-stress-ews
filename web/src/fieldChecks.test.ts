@@ -40,3 +40,8 @@ describe('fieldChecks', () => {
     setNote(s, 'no-such-field', 'x')
     expect(loadChecks(s)['no-such-field']).toBeUndefined()
   })
+
+it('reports persistence errors instead of returning unsaved checks', () => {
+  const store = { getItem: () => null, setItem: () => { throw Error('QuotaExceededError') } }
+  expect(() => addCheck(store, 'f', { date: '2026-11-29', ok: true, light: null })).toThrow('QuotaExceededError')
+})

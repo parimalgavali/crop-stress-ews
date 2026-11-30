@@ -46,3 +46,13 @@ it('keeps all old data when the snapshot write fails', () => {
   expect(() => restoreBackup({ getItem: (k) => localStorage.getItem(k), setItem: () => { throw Error('quota') } }, b, 'replace')).toThrow()
   expect(JSON.stringify(localStorage)).toBe(before)
 })
+
+it('replaces corrupt existing records with a validated backup without reading them', () => {
+  const data = new Map<string, string>();
+  const raw = { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v); } };
+  const backup = { schema_version: 1 as const, exported_at: '2026-11-29', saved_fields: [], checks: {}, observations: [], excluded: [] };
+  raw.setItem('cropews.observations.v1', 'broken json');
+  expect(() => restoreBackup(raw, backup, 'merge')).toThrow();
+  expect(restoreBackup(raw, backup, 'replace').observations).toEqual([]);
+  expect(raw.getItem('cropews.observations.v1')).toBe('broken json');
+});

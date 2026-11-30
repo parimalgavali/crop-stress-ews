@@ -20,7 +20,11 @@ interface Props {
   today?: () => string;
 }
 
-export function CheckedIt({
+export function CheckedIt(props: Props) {
+  return <CheckedItContent key={props.fieldId} {...props} />;
+}
+
+function CheckedItContent({
   fieldId,
   light,
   lang,
@@ -30,13 +34,23 @@ export function CheckedIt({
 }: Props) {
   const t = CHECK_STRINGS[lang];
   const [all, setAll] = useState(() => loadChecks(store));
-  const [noteDraft, setNoteDraft] = useState("");
+  const [noteDraft, setNoteDraft] = useState(() => all[fieldId]?.at(-1)?.note ?? "");
   const [noteSaved, setNoteSaved] = useState(false);
+  const [failed, setFailed] = useState(false);
   const last = all[fieldId]?.at(-1);
   const { n, agree } = agreement(all);
-  const update = (next: typeof all) => {
-    setAll(next);
-    onChange?.();
+  const update = (action: () => typeof all) => {
+    try {
+      const next = action();
+      setAll(next);
+      setNoteDraft(next[fieldId]?.at(-1)?.note ?? "");
+      setFailed(false);
+      onChange?.();
+      return true;
+    } catch {
+      setFailed(true);
+      return false;
+    }
   };
 
   return (
@@ -48,7 +62,7 @@ export function CheckedIt({
             <button
               type="button"
               className="link-button"
-              onClick={() => update(undoCheck(store, fieldId))}
+              onClick={() => update(() => undoCheck(store, fieldId))}
             >
               {t.undo}
             </button>
@@ -60,7 +74,7 @@ export function CheckedIt({
               rows={2}
               maxLength={280}
               placeholder={t.noteHint}
-              defaultValue={last.note ?? ""}
+              value={noteDraft}
               onChange={(e) => {
                 setNoteDraft(e.target.value);
                 setNoteSaved(false);
@@ -69,10 +83,9 @@ export function CheckedIt({
             <button
               type="button"
               className="link-button"
-              disabled={noteSaved}
+              disabled={noteSaved || noteDraft === (last.note ?? "")}
               onClick={() => {
-                update(setNote(store, fieldId, noteDraft));
-                setNoteSaved(true);
+                if (update(() => setNote(store, fieldId, noteDraft))) setNoteSaved(true);
               }}
             >
               {noteSaved ? t.noteSaved : t.noteSave}
@@ -89,7 +102,7 @@ export function CheckedIt({
                 type="button"
                 className="big-button"
                 onClick={() =>
-                  update(addCheck(store, fieldId, { date: today(), ok, light }))
+                  update(() => addCheck(store, fieldId, { date: today(), ok, light }))
                 }
               >
                 <span aria-hidden="true">{ok ? "👍" : "👎"}</span>{" "}
@@ -99,6 +112,7 @@ export function CheckedIt({
           </div>
         </>
       )}
+      {failed && <p role="alert">{t.error}</p>}
       {n > 0 && <p className="hint">{t.agree(agree, n)}</p>}
       <p className="hint">{t.private}</p>
     </div>

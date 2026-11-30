@@ -99,12 +99,18 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
+    let active = true;
+    setDates([]);
+    setDateIdx(0);
+    setError(false);
     fetchDates(year)
       .then((d) => {
+        if (!active) return;
         setDates(d);
         setDateIdx(0);
       })
-      .catch(() => setError(true));
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
   }, [year]);
 
   useEffect(() => {

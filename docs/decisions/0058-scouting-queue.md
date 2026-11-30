@@ -13,3 +13,7 @@
 - Result on the logged predictions: top-10 capture 11.8% (2024) / 32.1% (2025) vs 1.9%/1.0%
   persistence and 5.2%/5.6% random. The ranking carries signal beyond chance; absolute capture
   stays modest — reported as is.
+
+Correction (ADR 0100, 2026-11-29): the reported numerical comparison is superseded by a
+confirmed row-alignment bug in the persistence baseline. The queue design remains accepted;
+benchmark superiority is unverified pending a rerun with the historical data.
